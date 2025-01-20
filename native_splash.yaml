@@ -1,0 +1,5 @@
+flutter_native_splash:
+  android: true
+  web: true
+  color: "#ffffff"
+  image: assets/pictures/map.png
