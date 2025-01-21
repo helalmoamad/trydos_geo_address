@@ -19,7 +19,6 @@ class AppButton {
       child: Container(
         height: height,
         width: width,
-        constraints: const BoxConstraints(maxWidth: 500),
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: backgroundColor,

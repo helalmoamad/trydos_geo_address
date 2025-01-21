@@ -20,7 +20,9 @@ class HomePage extends StatelessWidget {
         appBar: buildAppBar(),
         drawer: CustomDrawer(),
         body: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 20),
+          padding: EdgeInsets.symmetric(
+              vertical: 10,
+              horizontal: ScreenSizeUtils.getWidthInPercent(context, 20)),
           child: Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,

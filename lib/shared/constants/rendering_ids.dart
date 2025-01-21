@@ -3,5 +3,6 @@ class RenderingIds {
   static String getCurrentCoordinatesId = 'get_current_coordinates_id';
   static String getMultiCoordinatesId = 'get_multi_coordinates_id';
   static String saveAddressId = 'save_address_id';
+  static String getAddressId = 'get_address_id';
   static String moveMapMarkerId = 'move_map_marker_id';
 }

@@ -7,17 +7,28 @@ import 'package:geo_address_app/shared/network_info/network_info.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:latlong2/latlong.dart';
+import '../../models/address_model.dart';
+import '../../models/store_geo_address.dart';
+import '../../providers/Geo_address_providers/get_address_by_coordinates_provider.dart';
+import '../../providers/Geo_address_providers/store_coordinates_provider.dart';
 import '../../shared/constants/failure_messages.dart';
 import '../../shared/constants/rendering_ids.dart';
 import '../../shared/constants/settings_constants.dart';
 import '../../shared/constants/success_messages.dart';
 import '../../shared/global_functions/prefs.dart';
+import '../../shared/handling_errors/handling_errors.dart';
 import '../../shared/widgets/snackbar_widgets.dart';
 
 class MainController extends GetxController {
   bool isGetCurrentCoordinatesCircleShown = false;
   bool isGetMultiCoordinatesCircleShown = false;
   bool isSaveAddressCircleShown = false;
+  bool isGetAddressCircleShown = false;
+
+  late StoreCoordinatesProvider storeCoordinatesProvider =
+      Get.find<StoreCoordinatesProvider>();
+  late GetAddressByCoordinatesProvider getAddressByCoordinatesProvider =
+      Get.find<GetAddressByCoordinatesProvider>();
 
   Position? coordinatesData;
   List<Position> multiCoordinatesData = [];
@@ -123,6 +134,23 @@ class MainController extends GetxController {
     if (isSaveAddressCircleShown == true) {
       isSaveAddressCircleShown = false;
       update([RenderingIds.saveAddressId]);
+    }
+  }
+
+  ////////////////////////
+
+  void showGetAddressCircleIndicator() {
+    if (isGetAddressCircleShown == false) {
+      isGetAddressCircleShown = true;
+      update([RenderingIds.getAddressId]);
+    }
+  }
+
+////////////////////////////
+  void hideGetAddressCircleIndicator() {
+    if (isGetAddressCircleShown == true) {
+      isGetAddressCircleShown = false;
+      update([RenderingIds.getAddressId]);
     }
   }
 
@@ -272,121 +300,80 @@ class MainController extends GetxController {
     mapCurrentLong = point.longitude;
     debugPrint('new location : ${point.latitude} , ${point.longitude}');
     update([RenderingIds.moveMapMarkerId]);
+    if (addressData != null) {
+      addressData = null;
+      update([RenderingIds.getAddressId]);
+    }
   }
 
   ////////////////////////////////////////////////////
-  // Future<void> saveAddressToFirestore({
-  //   required Position coordinate,
-  //   required Map<String, dynamic> address,
-  // }) async {
-  //   try {
-  //     showSaveAddressCircleIndicator();
-  //     ///////////////////////////////
-  //     final collectionRef =
-  //         FirebaseFirestore.instance.collection('geo_coordinates');
+  Future<void> storeCoordinates({
+    required StoreGeoModel address,
+  }) async {
+    showSaveAddressCircleIndicator();
+    ////////////////////////////////////////
+    final failureOrData = await storeCoordinatesProvider.call(address: address);
 
-  //     // Query to check if the latitude and longitude already exist
-  //     final querySnapshot = await collectionRef
-  //         .where('latitude', isEqualTo: coordinate.latitude)
-  //         .where('longitude', isEqualTo: coordinate.longitude)
-  //         .get();
+    failureOrData.fold(
+      (failure) {
+        HandlingErrors.networkErrorrHandling(
+          failure: failure,
+          hideCircleIndicator: hideSaveAddressCircleIndicator,
+          showServerErrorPage: () {},
+          isShowMessage: true,
+          isShowNoConnectionMessage: true,
+        );
+      },
+      (data) async {
+        hideSaveAddressCircleIndicator();
+        /////////////////
+        Get.back();
+        ///////////////////
+        SnackBarWidgets.showSuccessSnackBar(
+          title: 'Address saved successfully!'.tr,
+          message: '',
+        );
+      },
+    );
+  }
 
-  //     if (querySnapshot.docs.isNotEmpty) {
-  //       debugPrint('Coordinates already exist.');
-  //       hideSaveAddressCircleIndicator();
-  //       ///////////////////////////////////////////
-  //       SnackBarWidgets.showFailureSnackBar(
-  //         title: 'Coordinates already exist.'.tr,
-  //         message: '',
-  //       );
-  //       return;
-  //     }
-
-  //     // Save the new address if coordinates are not found
-  //     final docRef = collectionRef.doc();
-
-  //     await docRef.set(
-  //       {
-  //         'latitude': coordinate.latitude,
-  //         'longitude': coordinate.longitude,
-  //         'address': address,
-  //         'timestamp': FieldValue.serverTimestamp(),
-  //       },
-  //     ).then(
-  //       (value) {
-  //         hideSaveAddressCircleIndicator();
-  //         Get.back();
-  //         SnackBarWidgets.showSuccessSnackBar(
-  //           title: 'Address saved successfully!'.tr,
-  //           message: '',
-  //         );
-  //       },
-  //     );
-  //   } catch (e) {
-  //     debugPrint('/////// error W: $e  ///////');
-  //     hideSaveAddressCircleIndicator();
-  //     SnackBarWidgets.showFailureSnackBar(
-  //       title: 'Error saving address.'.tr,
-  //       message: '',
-  //     );
-  //   }
-  // }
+  AddressDataModel? addressData;
 
   ////////////////////////////////////////////////////
-  // Future<void> saveMultiAddressToFirestore({
-  //   required Map<String, dynamic> address,
-  // }) async {
-  //   showSaveAddressCircleIndicator();
-  //   ///////////////////////////////
-  //   final collectionRef =
-  //       FirebaseFirestore.instance.collection('geo_coordinates');
+  Future<void> getAddressByCoordinates({
+    required CoordinatesModel coordinates,
+  }) async {
+    showGetAddressCircleIndicator();
+    ////////////////////////////////////////
+    final failureOrData =
+        await getAddressByCoordinatesProvider.call(coordinates: coordinates);
 
-  //   bool hasError = false;
+    failureOrData.fold(
+      (failure) {
+        HandlingErrors.networkErrorrHandling(
+          failure: failure,
+          hideCircleIndicator: hideGetAddressCircleIndicator,
+          showServerErrorPage: () {},
+          isShowMessage: true,
+          isShowNoConnectionMessage: true,
+        );
+      },
+      (data) async {
+        if (data.data == null) {
+          SnackBarWidgets.showFailureSnackBar(
+            title: 'There is no address for this Coordinates'.tr,
+            message: '',
+          );
+        } else {
+          addressData = data.data;
+        }
+        hideGetAddressCircleIndicator();
+        /////////////////
+      },
+    );
+  }
 
-  //   for (Position position in multiCoordinatesData) {
-  //     // Query to check if the latitude and longitude already exist
-  //     final querySnapshot = await collectionRef
-  //         .where('latitude', isEqualTo: position.latitude)
-  //         .where('longitude', isEqualTo: position.longitude)
-  //         .get();
-
-  //     if (querySnapshot.docs.isNotEmpty) {
-  //       debugPrint('Coordinates already exist.');
-  //       continue;
-  //     } else {
-  //       // Save the new address if coordinates are not found
-  //       final docRef = collectionRef.doc();
-
-  //       await docRef.set(
-  //         {
-  //           'latitude': position.latitude,
-  //           'longitude': position.longitude,
-  //           'address': address,
-  //           'timestamp': FieldValue.serverTimestamp(),
-  //         },
-  //       ).catchError(
-  //         (e) {
-  //           debugPrint('/////// error W: $e  ///////');
-  //           hasError = true;
-  //         },
-  //       );
-  //     }
-  //   }
-  //   hideSaveAddressCircleIndicator();
-  //   if (hasError) {
-  //     SnackBarWidgets.showFailureSnackBar(
-  //       title: 'Error saving address.'.tr,
-  //       message: '',
-  //     );
-  //   } else {
-  //     multiCoordinatesData.clear();
-  //     Get.back();
-  //     SnackBarWidgets.showSuccessSnackBar(
-  //       title: 'Address saved successfully!'.tr,
-  //       message: '',
-  //     );
-  //   }
-  // }
+  ////////////////////////////////////////////////////
 
   //for setting language
   Future<void> changeLanguage(String lang) async {

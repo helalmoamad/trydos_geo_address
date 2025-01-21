@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:geo_address_app/models/geo_coordinates_model.dart';
+import 'package:geo_address_app/routes/routes.dart';
 import 'package:geo_address_app/shared/widgets/custom_text_field.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import '../../controllers/Main/main_controller.dart';
+import '../../models/store_geo_address.dart';
 import '../../shared/constants/color_constants.dart';
 import '../../shared/constants/rendering_ids.dart';
+import '../../shared/helpers/responsive.dart';
 import '../../shared/helpers/screen_size_utils.dart';
 import '../../shared/widgets/app_buttons.dart';
 import '../../shared/widgets/text_widget.dart';
@@ -34,7 +36,11 @@ class AddAddressPage extends StatelessWidget {
         appBar: buildAppBar(),
         body: SingleChildScrollView(
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 20),
+            padding: EdgeInsets.symmetric(
+                vertical: 10,
+                horizontal: Responsive.isTablet(context)
+                    ? ScreenSizeUtils.getWidthInPercent(context, 25)
+                    : 20),
             child: Form(
               key: formKey,
               child: Column(
@@ -273,59 +279,71 @@ class AddAddressPage extends StatelessWidget {
                                 if (formKey.currentState!.validate()) {
                                   if (mainController.isMultiCoordinates) {
                                     debugPrint(
-                                        'Number of positions : ${mainController.multiCoordinatesData.length}');
-                                    AddressModel addressData = AddressModel(
-                                      country: LocaleAddressModel(
-                                          en: countryEnKey.text,
-                                          ar: countryArKey.text),
-                                      city: LocaleAddressModel(
-                                          en: cityEnKey.text,
-                                          ar: cityArKey.text),
-                                      region: LocaleAddressModel(
-                                          en: regionEnKey.text,
-                                          ar: regionArKey.text),
-                                      neighborhood: LocaleAddressModel(
-                                          en: neighborhoodEnKey.text,
-                                          ar: neighborhoodArKey.text),
-                                      street: LocaleAddressModel(
-                                          en: streetEnKey.text,
-                                          ar: streetArKey.text),
-                                      building: LocaleAddressModel(
-                                          en: buildingEnKey.text,
-                                          ar: buildingArKey.text),
+                                        'Number of Coordinates : ${mainController.multiCoordinatesData.length}');
+                                    List<CoordinateModel> coordinates = [];
+                                    ////////////////////////////
+                                    for (Position p in mainController
+                                        .multiCoordinatesData) {
+                                      coordinates.add(
+                                        CoordinateModel(
+                                            latitude: p.latitude,
+                                            longitude: p.longitude),
+                                      );
+                                    }
+                                    ////////////////////////////
+                                    StoreGeoModel addressData = StoreGeoModel(
+                                      country: countryEnKey.text,
+                                      city: cityEnKey.text,
+                                      region: regionEnKey.text,
+                                      neighborhood: neighborhoodEnKey.text,
+                                      street: streetEnKey.text,
+                                      building: buildingEnKey.text,
+                                      countryAr: countryArKey.text,
+                                      cityAr: cityArKey.text,
+                                      regionAr: regionArKey.text,
+                                      neighborhoodAr: neighborhoodArKey.text,
+                                      streetAr: streetArKey.text,
+                                      buildingAr: buildingArKey.text,
+                                      coordinates: coordinates,
                                     );
                                     ///////////////
-                                    // await mainController
-                                    //     .saveMultiAddressToFirestore(
-                                    //   address: addressData.toJson(),
-                                    // );
+                                    await mainController.storeCoordinates(
+                                      address: addressData,
+                                    );
                                   } else {
-                                    AddressModel addressData = AddressModel(
-                                      country: LocaleAddressModel(
-                                          en: countryEnKey.text,
-                                          ar: countryArKey.text),
-                                      city: LocaleAddressModel(
-                                          en: cityEnKey.text,
-                                          ar: cityArKey.text),
-                                      region: LocaleAddressModel(
-                                          en: regionEnKey.text,
-                                          ar: regionArKey.text),
-                                      neighborhood: LocaleAddressModel(
-                                          en: neighborhoodEnKey.text,
-                                          ar: neighborhoodArKey.text),
-                                      street: LocaleAddressModel(
-                                          en: streetEnKey.text,
-                                          ar: streetArKey.text),
-                                      building: LocaleAddressModel(
-                                          en: buildingEnKey.text,
-                                          ar: buildingArKey.text),
+                                    bool check =
+                                        Get.previousRoute == Routes.mapPage;
+
+                                    StoreGeoModel addressData = StoreGeoModel(
+                                      country: countryEnKey.text,
+                                      city: cityEnKey.text,
+                                      region: regionEnKey.text,
+                                      neighborhood: neighborhoodEnKey.text,
+                                      street: streetEnKey.text,
+                                      building: buildingEnKey.text,
+                                      countryAr: countryArKey.text,
+                                      cityAr: cityArKey.text,
+                                      regionAr: regionArKey.text,
+                                      neighborhoodAr: neighborhoodArKey.text,
+                                      streetAr: streetArKey.text,
+                                      buildingAr: buildingArKey.text,
+                                      coordinates: [
+                                        CoordinateModel(
+                                          latitude: check
+                                              ? mainController.mapCurrentLat
+                                              : mainController
+                                                  .coordinatesData!.latitude,
+                                          longitude: check
+                                              ? mainController.mapCurrentLong
+                                              : mainController
+                                                  .coordinatesData!.longitude,
+                                        )
+                                      ],
                                     );
                                     ///////////////
-                                    // await mainController.saveAddressToFirestore(
-                                    //   coordinate:
-                                    //       mainController.coordinatesData!,
-                                    //   address: addressData.toJson(),
-                                    // );
+                                    await mainController.storeCoordinates(
+                                      address: addressData,
+                                    );
                                   }
                                 }
                               },

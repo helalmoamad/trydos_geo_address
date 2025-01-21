@@ -39,4 +39,14 @@ const Map<String, String> en = {
   'Map': 'Map',
   'Current Location': 'Current Location',
   'Add Address': 'Add Address',
+  'Get Address': 'Get Address',
+  'Coordinate Address': 'Coordinate Address',
+  'Country': 'Country',
+  'City': 'City',
+  'Region': 'Region',
+  'Neighborhood': 'Neighborhood',
+  'Street': 'Street',
+  'Building': 'Building',
+  'There is no address for this Coordinates':
+      'There is no address for this Coordinates',
 };
