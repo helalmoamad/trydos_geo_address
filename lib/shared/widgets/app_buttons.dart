@@ -12,7 +12,7 @@ class AppButton {
     bool shadow = true,
     double height = 50,
     double width = double.infinity,
-    double radius = 10,
+    double radius = 20,
   }) {
     return InkWell(
       onTap: onPress,

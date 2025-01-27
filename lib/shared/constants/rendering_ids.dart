@@ -5,4 +5,5 @@ class RenderingIds {
   static String saveAddressId = 'save_address_id';
   static String getAddressId = 'get_address_id';
   static String moveMapMarkerId = 'move_map_marker_id';
+  static String addressListId = 'address_list_id';
 }

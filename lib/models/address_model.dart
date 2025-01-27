@@ -23,8 +23,8 @@ class AddressModel {
 class AddressDataModel {
   final String country;
   final String city;
-  final String region;
-  final String neighborhood;
+  final String province;
+  final String town;
   final String building;
   final String street;
   final CoordinatesModel coordinates;
@@ -33,8 +33,8 @@ class AddressDataModel {
   AddressDataModel({
     required this.country,
     required this.city,
-    required this.region,
-    required this.neighborhood,
+    required this.province,
+    required this.town,
     required this.building,
     required this.street,
     required this.coordinates,
@@ -45,8 +45,8 @@ class AddressDataModel {
       AddressDataModel(
         country: json["country"],
         city: json["city"],
-        region: json["region"],
-        neighborhood: json["neighborhood"],
+        province: json["province"],
+        town: json["town"],
         building: json["building"],
         street: json["street"],
         coordinates: CoordinatesModel.fromJson(json["coordinates"]),
@@ -56,8 +56,8 @@ class AddressDataModel {
   Map<String, dynamic> toJson() => {
         "country": country,
         "city": city,
-        "region": region,
-        "neighborhood": neighborhood,
+        "province": province,
+        "town": town,
         "building": building,
         "street": street,
         "coordinates": coordinates.toJson(),

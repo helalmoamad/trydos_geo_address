@@ -9,6 +9,8 @@ import 'package:get/get.dart';
 import 'package:latlong2/latlong.dart';
 import '../../models/address_model.dart';
 import '../../models/store_geo_address.dart';
+import '../../providers/Address_list_providers/get_countries_list_provider.dart';
+import '../../providers/Address_list_providers/get_provinces_list_provider.dart';
 import '../../providers/Geo_address_providers/get_address_by_coordinates_provider.dart';
 import '../../providers/Geo_address_providers/store_coordinates_provider.dart';
 import '../../shared/constants/failure_messages.dart';
@@ -29,6 +31,10 @@ class MainController extends GetxController {
       Get.find<StoreCoordinatesProvider>();
   late GetAddressByCoordinatesProvider getAddressByCoordinatesProvider =
       Get.find<GetAddressByCoordinatesProvider>();
+  late GetCountriesListProvider getCountriesListProvider =
+      Get.find<GetCountriesListProvider>();
+  late GetProvincesListProvider getProvincesListProvider =
+      Get.find<GetProvincesListProvider>();
 
   Position? coordinatesData;
   List<Position> multiCoordinatesData = [];
@@ -374,6 +380,182 @@ class MainController extends GetxController {
   }
 
   ////////////////////////////////////////////////////
+  bool isGetCountriesEnListCircleShown = false;
+  bool isGetCountriesArListCircleShown = false;
+
+  void showGetCountriesCircleIndicator() {
+    if (isGetCountriesEnListCircleShown == false) {
+      isGetCountriesEnListCircleShown = true;
+      update([RenderingIds.addressListId]);
+    }
+  }
+
+  void showGetCountriesArCircleIndicator() {
+    if (isGetCountriesArListCircleShown == false) {
+      isGetCountriesArListCircleShown = true;
+      update([RenderingIds.addressListId]);
+    }
+  }
+
+////////////////////////////
+  void hideGetCountriesCircleIndicator() {
+    if (isGetCountriesEnListCircleShown == true) {
+      isGetCountriesEnListCircleShown = false;
+      update([RenderingIds.addressListId]);
+    }
+  }
+
+  void hideGetCountriesArCircleIndicator() {
+    if (isGetCountriesArListCircleShown == true) {
+      isGetCountriesArListCircleShown = false;
+      update([RenderingIds.addressListId]);
+    }
+  }
+
+  List<String> countriesEnList = [''];
+  List<String> countriesArList = [''];
+
+  String selectedCountryEnItem = '';
+  String selectedCountryArItem = '';
+
+  void onChangeCountry({required int index}) async {
+    selectedCountryEnItem = countriesEnList[index];
+    selectedCountryArItem = countriesArList[index];
+
+    selectedProvinceEnItem = '';
+    selectedProvinceArItem = '';
+    provinceEnList = [''];
+    provinceArList = [''];
+
+    Future.wait([
+      getProvinceList(isEn: true, country: selectedCountryEnItem),
+      getProvinceList(isEn: false, country: selectedCountryArItem),
+    ]);
+
+    update([RenderingIds.addressListId]);
+  }
+
+  Future<void> getCountriesList({
+    required bool isEn,
+  }) async {
+    isEn
+        ? showGetCountriesCircleIndicator()
+        : showGetCountriesArCircleIndicator();
+    ////////////////////////////////////////
+    final failureOrData = await getCountriesListProvider.call(isEn: isEn);
+
+    failureOrData.fold(
+      (failure) {
+        HandlingErrors.networkErrorrHandling(
+          failure: failure,
+          hideCircleIndicator: isEn
+              ? hideGetCountriesCircleIndicator
+              : hideGetCountriesArCircleIndicator,
+          showServerErrorPage: () {},
+          isShowMessage: true,
+          isShowNoConnectionMessage: true,
+        );
+      },
+      (data) async {
+        if (isEn) {
+          countriesEnList = data.data;
+          countriesEnList.insert(0, '');
+          selectedCountryEnItem = countriesEnList[0];
+        } else {
+          countriesArList = data.data;
+          countriesArList.insert(0, '');
+          selectedCountryArItem = countriesArList[0];
+        }
+
+        isEn
+            ? hideGetCountriesCircleIndicator()
+            : hideGetCountriesArCircleIndicator();
+        /////////////////
+      },
+    );
+  }
+
+  ///////////////////////////////////////
+
+  bool isGetProvinceEnListCircleShown = false;
+  bool isGetProvinceArListCircleShown = false;
+
+  void showGetProvinceCircleIndicator() {
+    if (isGetProvinceEnListCircleShown == false) {
+      isGetProvinceEnListCircleShown = true;
+      update([RenderingIds.addressListId]);
+    }
+  }
+
+  void showGetProvinceArCircleIndicator() {
+    if (isGetProvinceArListCircleShown == false) {
+      isGetProvinceArListCircleShown = true;
+      update([RenderingIds.addressListId]);
+    }
+  }
+
+////////////////////////////
+  void hideGetProvinceCircleIndicator() {
+    if (isGetProvinceEnListCircleShown == true) {
+      isGetProvinceEnListCircleShown = false;
+      update([RenderingIds.addressListId]);
+    }
+  }
+
+  void hideGetProvinceArCircleIndicator() {
+    if (isGetProvinceArListCircleShown == true) {
+      isGetProvinceArListCircleShown = false;
+      update([RenderingIds.addressListId]);
+    }
+  }
+
+  List<String> provinceEnList = [''];
+  List<String> provinceArList = [''];
+
+  String selectedProvinceEnItem = '';
+  String selectedProvinceArItem = '';
+
+  Future<void> getProvinceList({
+    required bool isEn,
+    required String country,
+  }) async {
+    isEn
+        ? showGetProvinceCircleIndicator()
+        : showGetProvinceArCircleIndicator();
+    ////////////////////////////////////////
+    final failureOrData =
+        await getProvincesListProvider.call(isEn: isEn, country: country);
+
+    failureOrData.fold(
+      (failure) {
+        HandlingErrors.networkErrorrHandling(
+          failure: failure,
+          hideCircleIndicator: isEn
+              ? hideGetProvinceCircleIndicator
+              : hideGetProvinceArCircleIndicator,
+          showServerErrorPage: () {},
+          isShowMessage: true,
+          isShowNoConnectionMessage: true,
+        );
+      },
+      (data) async {
+        if (isEn) {
+          provinceEnList = data.data;
+          provinceEnList.insert(0, '');
+          selectedProvinceEnItem = provinceEnList[0];
+        } else {
+          provinceArList = data.data;
+          provinceArList.insert(0, '');
+          selectedProvinceArItem = provinceArList[0];
+        }
+
+        isEn
+            ? hideGetProvinceCircleIndicator()
+            : hideGetProvinceArCircleIndicator();
+        /////////////////
+      },
+    );
+  }
 
   //for setting language
   Future<void> changeLanguage(String lang) async {

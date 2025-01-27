@@ -17,17 +17,27 @@ class ApiMethods {
     required TimerService timerService,
     required bool isGlobalTimer,
     T Function(Map<String, dynamic>)? fromJson,
+    bool isLan = false,
+    bool isEn = false,
   }) async {
     final uri = Uri.parse('${ApiConstants.baseUrl}/api/$urlPath');
 
     String lang = '';
 
-    if (PrefsFunctions.getLanLocal() == SettingsConstants.ene) {
-      lang = 'en';
-    } else if (PrefsFunctions.getLanLocal() == SettingsConstants.ara) {
-      lang = 'ae';
+    if (isLan) {
+      if (isEn) {
+        lang = 'en';
+      } else {
+        lang = 'ar';
+      }
     } else {
-      lang = 'en';
+      if (PrefsFunctions.getLanLocal() == SettingsConstants.ene) {
+        lang = 'en';
+      } else if (PrefsFunctions.getLanLocal() == SettingsConstants.ara) {
+        lang = 'ar';
+      } else {
+        lang = 'en';
+      }
     }
 
     final Completer<Response> completer = Completer<Response>();
@@ -105,17 +115,27 @@ class ApiMethods {
     required bool isGlobalTimer,
     required Map<String, dynamic> body,
     T Function(Map<String, dynamic>)? fromJson,
+    bool isLan = false,
+    bool isEn = false,
   }) async {
     final uri = Uri.parse('${ApiConstants.baseUrl}/api/$urlPath');
 
     String lang = '';
 
-    if (PrefsFunctions.getLanLocal() == SettingsConstants.ene) {
-      lang = 'en';
-    } else if (PrefsFunctions.getLanLocal() == SettingsConstants.ara) {
-      lang = 'ae';
+    if (isLan) {
+      if (isEn) {
+        lang = 'en';
+      } else {
+        lang = 'ar';
+      }
     } else {
-      lang = 'en';
+      if (PrefsFunctions.getLanLocal() == SettingsConstants.ene) {
+        lang = 'en';
+      } else if (PrefsFunctions.getLanLocal() == SettingsConstants.ara) {
+        lang = 'ar';
+      } else {
+        lang = 'en';
+      }
     }
 
     final Completer<Response> completer = Completer<Response>();

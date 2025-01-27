@@ -1,5 +1,6 @@
 import '../../controllers/Client/client_service.dart';
 import '../../controllers/Client/timer_service.dart';
+import '../../models/address_list_model.dart';
 import '../../models/address_model.dart';
 import '../../models/store_geo_address.dart';
 import 'api_config/api_methods.dart';
@@ -8,8 +9,18 @@ abstract class GeoAddressApiService {
   Future<StoreGeoResponseModel> postStoreCoordinates({
     required StoreGeoModel address,
   });
+
   Future<AddressModel> getAddressByCoordinates({
     required CoordinatesModel coordinates,
+  });
+
+  Future<AddressListModel> getCountriesList({
+    required bool isEn,
+  });
+
+  Future<AddressListModel> getProvincesList({
+    required String country,
+    required bool isEn,
   });
 }
 
@@ -58,6 +69,50 @@ class GeoAddressApiServiceImpWithHttp implements GeoAddressApiService {
         "longitude": coordinates.lon,
       },
       fromJson: AddressModel.fromJson,
+    );
+
+    return response;
+  }
+
+  @override
+  Future<AddressListModel> getCountriesList({
+    required bool isEn,
+  }) async {
+    clientController.reOpenClient();
+
+    final response = await ApiMethods.getRequest<AddressListModel>(
+      urlPath: 'addresses/get-countries-list',
+      token: '',
+      client: clientController.globalClient,
+      timerService: timerService,
+      isGlobalTimer: true,
+      isLan: true,
+      isEn: isEn,
+      fromJson: AddressListModel.fromJson,
+    );
+
+    return response;
+  }
+
+  @override
+  Future<AddressListModel> getProvincesList({
+    required String country,
+    required bool isEn,
+  }) async {
+    clientController.reOpenClient();
+
+    final response = await ApiMethods.postRequest<AddressListModel>(
+      urlPath: 'addresses/get-provinces-list',
+      token: '',
+      client: clientController.globalClient,
+      timerService: timerService,
+      isGlobalTimer: true,
+      isLan: true,
+      isEn: isEn,
+      body: {
+        "country": country,
+      },
+      fromJson: AddressListModel.fromJson,
     );
 
     return response;

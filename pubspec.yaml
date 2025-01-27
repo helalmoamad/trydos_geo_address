@@ -25,6 +25,7 @@ dependencies:
   latlong2: ^0.9.1
   flutter_native_splash: ^2.4.4
   http: ^1.2.2
+  dropdown_search: ^5.0.6
 
 
 

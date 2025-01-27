@@ -132,6 +132,15 @@ class _MapPageState extends State<MapPage> {
                 ),
                 ///////////
                 buildAddressItem(
+                  title: 'Province'.tr,
+                  value: mainController.addressData!.province,
+                ),
+                ////////
+                SizedBox(
+                  height: ScreenSizeUtils.getHeightInPercent(context, 1),
+                ),
+                ///////////
+                buildAddressItem(
                   title: 'City'.tr,
                   value: mainController.addressData!.city,
                 ),
@@ -141,17 +150,8 @@ class _MapPageState extends State<MapPage> {
                 ),
                 ///////////
                 buildAddressItem(
-                  title: 'Region'.tr,
-                  value: mainController.addressData!.region,
-                ),
-                ////////
-                SizedBox(
-                  height: ScreenSizeUtils.getHeightInPercent(context, 1),
-                ),
-                ///////////
-                buildAddressItem(
-                  title: 'Neighborhood'.tr,
-                  value: mainController.addressData!.neighborhood,
+                  title: 'Town'.tr,
+                  value: mainController.addressData!.town,
                 ),
                 ////////
                 SizedBox(

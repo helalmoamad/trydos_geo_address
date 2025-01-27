@@ -1,29 +1,29 @@
 class StoreGeoModel {
   final String country;
+  final String province;
   final String city;
-  final String region;
-  final String neighborhood;
+  final String town;
   final String street;
   final String building;
   final String countryAr;
+  final String provinceAr;
   final String cityAr;
-  final String regionAr;
-  final String neighborhoodAr;
+  final String townAr;
   final String streetAr;
   final String buildingAr;
   final List<CoordinateModel> coordinates;
 
   StoreGeoModel({
     required this.country,
+    required this.province,
     required this.city,
-    required this.region,
-    required this.neighborhood,
+    required this.town,
     required this.street,
     required this.building,
     required this.countryAr,
+    required this.provinceAr,
     required this.cityAr,
-    required this.regionAr,
-    required this.neighborhoodAr,
+    required this.townAr,
     required this.streetAr,
     required this.buildingAr,
     required this.coordinates,
@@ -31,15 +31,15 @@ class StoreGeoModel {
 
   factory StoreGeoModel.fromJson(Map<String, dynamic> json) => StoreGeoModel(
         country: json["country"],
+        province: json["province"],
         city: json["city"],
-        region: json["region"],
-        neighborhood: json["neighborhood"],
+        town: json["town"],
         street: json["street"],
         building: json["building"],
         countryAr: json["country_ar"],
         cityAr: json["city_ar"],
-        regionAr: json["region_ar"],
-        neighborhoodAr: json["neighborhood_ar"],
+        provinceAr: json["province_ar"],
+        townAr: json["town_ar"],
         streetAr: json["street_ar"],
         buildingAr: json["building_ar"],
         coordinates: List<CoordinateModel>.from(
@@ -49,14 +49,14 @@ class StoreGeoModel {
   Map<String, dynamic> toJson() => {
         "country": country,
         "city": city,
-        "region": region,
-        "neighborhood": neighborhood,
+        "province": province,
+        "town": town,
         "street": street,
         "building": building,
         "country_ar": countryAr,
         "city_ar": cityAr,
-        "region_ar": regionAr,
-        "neighborhood_ar": neighborhoodAr,
+        "province_ar": provinceAr,
+        "town_ar": townAr,
         "street_ar": streetAr,
         "building_ar": buildingAr,
         "coordinates": List<dynamic>.from(coordinates.map((x) => x.toJson())),

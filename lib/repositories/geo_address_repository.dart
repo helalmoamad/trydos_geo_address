@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:dartz/dartz.dart';
+import '../models/address_list_model.dart';
 import '../models/address_model.dart';
 import '../models/store_geo_address.dart';
 import '../services/networking/geo_address_api_service.dart';
@@ -33,6 +34,30 @@ class GeoAddressRepository {
       networkInfo: networkInfo,
       request: () => geoAddressApiService.getAddressByCoordinates(
           coordinates: coordinates),
+    );
+  }
+
+  Future<Either<Failure, AddressListModel>> getCountriesList({
+    required bool isEn,
+  }) async {
+    return RepoNetworkRequest.makeNetworkRequest<AddressListModel>(
+      networkInfo: networkInfo,
+      request: () => geoAddressApiService.getCountriesList(
+        isEn: isEn,
+      ),
+    );
+  }
+
+  Future<Either<Failure, AddressListModel>> getProvincesList({
+    required String country,
+    required bool isEn,
+  }) async {
+    return RepoNetworkRequest.makeNetworkRequest<AddressListModel>(
+      networkInfo: networkInfo,
+      request: () => geoAddressApiService.getProvincesList(
+        country: country,
+        isEn: isEn,
+      ),
     );
   }
 }
