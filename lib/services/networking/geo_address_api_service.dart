@@ -22,6 +22,19 @@ abstract class GeoAddressApiService {
     required String country,
     required bool isEn,
   });
+
+  Future<AddressListModel> getCitiesList({
+    required String country,
+    required String provinces,
+    required bool isEn,
+  });
+
+  Future<AddressListModel> getTownsList({
+    required String country,
+    required String provinces,
+    required String city,
+    required bool isEn,
+  });
 }
 
 class GeoAddressApiServiceImpWithHttp implements GeoAddressApiService {
@@ -111,6 +124,60 @@ class GeoAddressApiServiceImpWithHttp implements GeoAddressApiService {
       isEn: isEn,
       body: {
         "country": country,
+      },
+      fromJson: AddressListModel.fromJson,
+    );
+
+    return response;
+  }
+
+  @override
+  Future<AddressListModel> getCitiesList({
+    required String country,
+    required String provinces,
+    required bool isEn,
+  }) async {
+    clientController.reOpenClient();
+
+    final response = await ApiMethods.postRequest<AddressListModel>(
+      urlPath: 'addresses/get-cities-list',
+      token: '',
+      client: clientController.globalClient,
+      timerService: timerService,
+      isGlobalTimer: true,
+      isLan: true,
+      isEn: isEn,
+      body: {
+        "country": country,
+        "province": provinces,
+      },
+      fromJson: AddressListModel.fromJson,
+    );
+
+    return response;
+  }
+
+  @override
+  Future<AddressListModel> getTownsList({
+    required String country,
+    required String provinces,
+    required String city,
+    required bool isEn,
+  }) async {
+    clientController.reOpenClient();
+
+    final response = await ApiMethods.postRequest<AddressListModel>(
+      urlPath: 'addresses/get-towns-list',
+      token: '',
+      client: clientController.globalClient,
+      timerService: timerService,
+      isGlobalTimer: true,
+      isLan: true,
+      isEn: isEn,
+      body: {
+        "country": country,
+        "province": provinces,
+        "city": city,
       },
       fromJson: AddressListModel.fromJson,
     );

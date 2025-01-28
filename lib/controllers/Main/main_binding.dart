@@ -1,6 +1,8 @@
 import 'package:get/get.dart';
+import '../../providers/Address_list_providers/get_cities_list_provider.dart';
 import '../../providers/Address_list_providers/get_countries_list_provider.dart';
 import '../../providers/Address_list_providers/get_provinces_list_provider.dart';
+import '../../providers/Address_list_providers/get_towns_list_provider.dart';
 import '../../providers/Geo_address_providers/get_address_by_coordinates_provider.dart';
 import '../../providers/Geo_address_providers/store_coordinates_provider.dart';
 import '../../repositories/geo_address_repository.dart';
@@ -11,6 +13,7 @@ class MainBinding implements Bindings {
   void dependencies() {
     ///////////Auth///////////////////////////////////////////////////////////////
     Get.lazyPut<GeoAddressApiService>(
+      fenix: true,
       () => GeoAddressApiServiceImpWithHttp(
         clientController: Get.find(),
         timerService: Get.find(),
@@ -18,6 +21,7 @@ class MainBinding implements Bindings {
     );
 
     Get.lazyPut<GeoAddressRepository>(
+      fenix: true,
       () => GeoAddressRepository(
         networkInfo: Get.find(),
         geoAddressApiService: Get.find(),
@@ -25,15 +29,21 @@ class MainBinding implements Bindings {
     );
 
     Get.lazyPut<StoreCoordinatesProvider>(
-        () => StoreCoordinatesProvider(Get.find()));
+        fenix: true, () => StoreCoordinatesProvider(Get.find()));
 
     Get.lazyPut<GetAddressByCoordinatesProvider>(
-        () => GetAddressByCoordinatesProvider(Get.find()));
+        fenix: true, () => GetAddressByCoordinatesProvider(Get.find()));
 
     Get.lazyPut<GetCountriesListProvider>(
-        () => GetCountriesListProvider(Get.find()));
+        fenix: true, () => GetCountriesListProvider(Get.find()));
 
     Get.lazyPut<GetProvincesListProvider>(
-        () => GetProvincesListProvider(Get.find()));
+        fenix: true, () => GetProvincesListProvider(Get.find()));
+
+    Get.lazyPut<GetCitiesListProvider>(
+        fenix: true, () => GetCitiesListProvider(Get.find()));
+
+    Get.lazyPut<GetTownsListProvider>(
+        fenix: true, () => GetTownsListProvider(Get.find()));
   }
 }

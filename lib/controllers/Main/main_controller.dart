@@ -9,8 +9,10 @@ import 'package:get/get.dart';
 import 'package:latlong2/latlong.dart';
 import '../../models/address_model.dart';
 import '../../models/store_geo_address.dart';
+import '../../providers/Address_list_providers/get_cities_list_provider.dart';
 import '../../providers/Address_list_providers/get_countries_list_provider.dart';
 import '../../providers/Address_list_providers/get_provinces_list_provider.dart';
+import '../../providers/Address_list_providers/get_towns_list_provider.dart';
 import '../../providers/Geo_address_providers/get_address_by_coordinates_provider.dart';
 import '../../providers/Geo_address_providers/store_coordinates_provider.dart';
 import '../../shared/constants/failure_messages.dart';
@@ -27,14 +29,25 @@ class MainController extends GetxController {
   bool isSaveAddressCircleShown = false;
   bool isGetAddressCircleShown = false;
 
+  bool isFromMapPage = false;
+
   late StoreCoordinatesProvider storeCoordinatesProvider =
       Get.find<StoreCoordinatesProvider>();
+
   late GetAddressByCoordinatesProvider getAddressByCoordinatesProvider =
       Get.find<GetAddressByCoordinatesProvider>();
+
   late GetCountriesListProvider getCountriesListProvider =
       Get.find<GetCountriesListProvider>();
+
   late GetProvincesListProvider getProvincesListProvider =
       Get.find<GetProvincesListProvider>();
+
+  late GetCitiesListProvider getCitiesListProvider =
+      Get.find<GetCitiesListProvider>();
+
+  late GetTownsListProvider getTownsListProvider =
+      Get.find<GetTownsListProvider>();
 
   Position? coordinatesData;
   List<Position> multiCoordinatesData = [];
@@ -190,6 +203,7 @@ class MainController extends GetxController {
               hideGetCurrentCoordinatesCircleIndicator();
               ////////////
               isMultiCoordinates = false;
+              isFromMapPage = false;
               isForMap ? null : Get.toNamed(Routes.addAddressPage);
             },
           ).catchError(
@@ -298,6 +312,7 @@ class MainController extends GetxController {
     isMultiCoordinates = true;
 
     hideGetMultiCoordinatesCircleIndicator();
+    isFromMapPage = false;
     Get.toNamed(Routes.addAddressPage);
   }
 
@@ -427,10 +442,22 @@ class MainController extends GetxController {
     provinceEnList = [''];
     provinceArList = [''];
 
-    Future.wait([
-      getProvinceList(isEn: true, country: selectedCountryEnItem),
-      getProvinceList(isEn: false, country: selectedCountryArItem),
-    ]);
+    selectedCitiesEnItem = '';
+    selectedCitiesArItem = '';
+    citiesEnList = [''];
+    citiesArList = [''];
+
+    selectedTownsEnItem = '';
+    selectedTownsArItem = '';
+    townsEnList = [''];
+    townsArList = [''];
+
+    if (selectedCountryEnItem.isNotEmpty || selectedCountryArItem.isNotEmpty) {
+      Future.wait([
+        getProvinceList(isEn: true, country: selectedCountryEnItem),
+        getProvinceList(isEn: false, country: selectedCountryArItem),
+      ]);
+    }
 
     update([RenderingIds.addressListId]);
   }
@@ -515,6 +542,39 @@ class MainController extends GetxController {
   String selectedProvinceEnItem = '';
   String selectedProvinceArItem = '';
 
+  void onChangeProvince({required int index}) async {
+    selectedProvinceEnItem = provinceEnList[index];
+    selectedProvinceArItem = provinceArList[index];
+
+    selectedCitiesEnItem = '';
+    selectedCitiesArItem = '';
+    citiesEnList = [''];
+    citiesArList = [''];
+
+    selectedTownsEnItem = '';
+    selectedTownsArItem = '';
+    townsEnList = [''];
+    townsArList = [''];
+
+    if (selectedProvinceEnItem.isNotEmpty ||
+        selectedProvinceArItem.isNotEmpty) {
+      Future.wait([
+        getCitiesList(
+          isEn: true,
+          country: selectedCountryEnItem,
+          province: selectedProvinceEnItem,
+        ),
+        getCitiesList(
+          isEn: false,
+          country: selectedCountryArItem,
+          province: selectedProvinceArItem,
+        ),
+      ]);
+    }
+
+    update([RenderingIds.addressListId]);
+  }
+
   Future<void> getProvinceList({
     required bool isEn,
     required String country,
@@ -552,6 +612,220 @@ class MainController extends GetxController {
         isEn
             ? hideGetProvinceCircleIndicator()
             : hideGetProvinceArCircleIndicator();
+        /////////////////
+      },
+    );
+  }
+
+  ///////////////////////////////////////
+
+  bool isGetCitiesEnListCircleShown = false;
+  bool isGetCitiesArListCircleShown = false;
+
+  void showGetCitiesCircleIndicator() {
+    if (isGetCitiesEnListCircleShown == false) {
+      isGetCitiesEnListCircleShown = true;
+      update([RenderingIds.addressListId]);
+    }
+  }
+
+  void showGetCitiesArCircleIndicator() {
+    if (isGetCitiesArListCircleShown == false) {
+      isGetCitiesArListCircleShown = true;
+      update([RenderingIds.addressListId]);
+    }
+  }
+
+////////////////////////////
+  void hideGetCitiesCircleIndicator() {
+    if (isGetCitiesEnListCircleShown == true) {
+      isGetCitiesEnListCircleShown = false;
+      update([RenderingIds.addressListId]);
+    }
+  }
+
+  void hideGetCitiesArCircleIndicator() {
+    if (isGetCitiesArListCircleShown == true) {
+      isGetCitiesArListCircleShown = false;
+      update([RenderingIds.addressListId]);
+    }
+  }
+
+  List<String> citiesEnList = [''];
+  List<String> citiesArList = [''];
+
+  String selectedCitiesEnItem = '';
+  String selectedCitiesArItem = '';
+
+  void onChangeCities({required int index}) async {
+    selectedCitiesEnItem = citiesEnList[index];
+    selectedCitiesArItem = citiesArList[index];
+
+    selectedTownsEnItem = '';
+    selectedTownsArItem = '';
+    townsEnList = [''];
+    townsArList = [''];
+
+    if (selectedCitiesEnItem.isNotEmpty || selectedCitiesArItem.isNotEmpty) {
+      Future.wait([
+        getTownsList(
+          isEn: true,
+          country: selectedCountryEnItem,
+          province: selectedProvinceEnItem,
+          city: selectedCitiesEnItem,
+        ),
+        getTownsList(
+          isEn: false,
+          country: selectedCountryArItem,
+          province: selectedProvinceArItem,
+          city: selectedCitiesArItem,
+        ),
+      ]);
+    }
+
+    update([RenderingIds.addressListId]);
+  }
+
+  Future<void> getCitiesList({
+    required bool isEn,
+    required String country,
+    required String province,
+  }) async {
+    isEn ? showGetCitiesCircleIndicator() : showGetCitiesArCircleIndicator();
+    ////////////////////////////////////////
+    final failureOrData = await getCitiesListProvider.call(
+      isEn: isEn,
+      country: country,
+      provinces: province,
+    );
+
+    failureOrData.fold(
+      (failure) {
+        HandlingErrors.networkErrorrHandling(
+          failure: failure,
+          hideCircleIndicator: isEn
+              ? hideGetCitiesCircleIndicator
+              : hideGetCitiesArCircleIndicator,
+          showServerErrorPage: () {},
+          isShowMessage: true,
+          isShowNoConnectionMessage: true,
+        );
+      },
+      (data) async {
+        if (isEn) {
+          citiesEnList = data.data;
+          citiesEnList.insert(0, '');
+          selectedCitiesEnItem = citiesEnList[0];
+        } else {
+          citiesArList = data.data;
+          citiesArList.insert(0, '');
+          selectedCitiesArItem = citiesArList[0];
+        }
+
+        isEn
+            ? hideGetCitiesCircleIndicator()
+            : hideGetCitiesArCircleIndicator();
+        /////////////////
+      },
+    );
+  }
+
+  ///////////////////////////////////////
+
+  bool isGetTownsEnListCircleShown = false;
+  bool isGetTownsArListCircleShown = false;
+
+  void showGetTownsCircleIndicator() {
+    if (isGetTownsEnListCircleShown == false) {
+      isGetTownsEnListCircleShown = true;
+      update([RenderingIds.addressListId]);
+    }
+  }
+
+  void showGetTownsArCircleIndicator() {
+    if (isGetTownsArListCircleShown == false) {
+      isGetTownsArListCircleShown = true;
+      update([RenderingIds.addressListId]);
+    }
+  }
+
+////////////////////////////
+  void hideGetTownsCircleIndicator() {
+    if (isGetTownsEnListCircleShown == true) {
+      isGetTownsEnListCircleShown = false;
+      update([RenderingIds.addressListId]);
+    }
+  }
+
+  void hideGetTownsArCircleIndicator() {
+    if (isGetTownsArListCircleShown == true) {
+      isGetTownsArListCircleShown = false;
+      update([RenderingIds.addressListId]);
+    }
+  }
+
+  List<String> townsEnList = [''];
+  List<String> townsArList = [''];
+
+  String selectedTownsEnItem = '';
+  String selectedTownsArItem = '';
+
+  void onChangeTowns({required int index}) async {
+    selectedTownsEnItem = townsEnList[index];
+    selectedTownsArItem = townsArList[index];
+
+    // selectedProvinceEnItem = '';
+    // selectedProvinceArItem = '';
+    // provinceEnList = [''];
+    // provinceArList = [''];
+
+    // Future.wait([
+    //   getProvinceList(isEn: true, country: selectedCountryEnItem),
+    //   getProvinceList(isEn: false, country: selectedCountryArItem),
+    // ]);
+
+    update([RenderingIds.addressListId]);
+  }
+
+  Future<void> getTownsList({
+    required bool isEn,
+    required String country,
+    required String province,
+    required String city,
+  }) async {
+    isEn ? showGetTownsCircleIndicator() : showGetTownsArCircleIndicator();
+    ////////////////////////////////////////
+    final failureOrData = await getTownsListProvider.call(
+      isEn: isEn,
+      country: country,
+      provinces: province,
+      city: city,
+    );
+
+    failureOrData.fold(
+      (failure) {
+        HandlingErrors.networkErrorrHandling(
+          failure: failure,
+          hideCircleIndicator: isEn
+              ? hideGetTownsCircleIndicator
+              : hideGetTownsArCircleIndicator,
+          showServerErrorPage: () {},
+          isShowMessage: true,
+          isShowNoConnectionMessage: true,
+        );
+      },
+      (data) async {
+        if (isEn) {
+          townsEnList = data.data;
+          townsEnList.insert(0, '');
+          selectedTownsEnItem = townsEnList[0];
+        } else {
+          townsArList = data.data;
+          townsArList.insert(0, '');
+          selectedTownsArItem = townsArList[0];
+        }
+
+        isEn ? hideGetTownsCircleIndicator() : hideGetTownsArCircleIndicator();
         /////////////////
       },
     );

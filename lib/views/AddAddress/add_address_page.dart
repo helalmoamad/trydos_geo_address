@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:geo_address_app/routes/routes.dart';
 import 'package:geo_address_app/shared/widgets/custom_text_field.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
@@ -58,6 +57,25 @@ class _AddAddressPageState extends State<AddAddressPage> {
   }
 
   void getCountriesData() async {
+    mainController.selectedCountryEnItem = '';
+    mainController.selectedCountryArItem = '';
+    mainController.countriesEnList = [''];
+    mainController.countriesArList = [''];
+
+    mainController.selectedProvinceEnItem = '';
+    mainController.selectedProvinceArItem = '';
+    mainController.provinceEnList = [''];
+    mainController.provinceArList = [''];
+
+    mainController.selectedCitiesEnItem = '';
+    mainController.selectedCitiesArItem = '';
+    mainController.citiesEnList = [''];
+    mainController.citiesArList = [''];
+
+    mainController.selectedTownsEnItem = '';
+    mainController.selectedTownsArItem = '';
+    mainController.townsEnList = [''];
+    mainController.townsArList = [''];
     Future.wait([
       mainController.getCountriesList(isEn: true),
       mainController.getCountriesList(isEn: false),
@@ -88,7 +106,8 @@ class _AddAddressPageState extends State<AddAddressPage> {
                         height: ScreenSizeUtils.getHeightInPercent(context, 3),
                       ),
                       /////////////////
-                      mainController.isGetCountriesEnListCircleShown
+                      (mainController.isGetCountriesEnListCircleShown ||
+                              mainController.isGetCountriesArListCircleShown)
                           ? const Center(child: CircularProgressIndicator())
                           : CustomDropDownButton(
                               validator: (value) {
@@ -117,7 +136,23 @@ class _AddAddressPageState extends State<AddAddressPage> {
                                       hintArText: 'Country In Arabic'.tr,
                                       hintEnText: 'Country In English'.tr,
                                       title: 'Country'.tr,
-                                      onAdd: () {},
+                                      onAdd: () {
+                                        mainController.countriesEnList
+                                            .add(countryEnKey.text);
+                                        mainController.countriesArList
+                                            .add(countryArKey.text);
+                                        ///////////////////
+                                        int index = mainController
+                                            .countriesEnList
+                                            .indexOf(countryEnKey.text);
+                                        mainController.onChangeCountry(
+                                          index: index,
+                                        );
+                                        /////////////////
+                                        countryEnKey.clear();
+                                        countryArKey.clear();
+                                        Get.close(1);
+                                      },
                                     ),
                                   ],
                                 );
@@ -131,7 +166,8 @@ class _AddAddressPageState extends State<AddAddressPage> {
                         height: ScreenSizeUtils.getHeightInPercent(context, 3),
                       ),
                       /////////////////
-                      mainController.isGetCountriesArListCircleShown
+                      (mainController.isGetCountriesArListCircleShown ||
+                              mainController.isGetCountriesEnListCircleShown)
                           ? const Center(child: CircularProgressIndicator())
                           : CustomDropDownButton(
                               validator: (value) {
@@ -160,7 +196,23 @@ class _AddAddressPageState extends State<AddAddressPage> {
                                       hintArText: 'Country In Arabic'.tr,
                                       hintEnText: 'Country In English'.tr,
                                       title: 'Country'.tr,
-                                      onAdd: () {},
+                                      onAdd: () {
+                                        mainController.countriesEnList
+                                            .add(countryEnKey.text);
+                                        mainController.countriesArList
+                                            .add(countryArKey.text);
+                                        ///////////////////
+                                        int index = mainController
+                                            .countriesEnList
+                                            .indexOf(countryArKey.text);
+                                        mainController.onChangeCountry(
+                                          index: index,
+                                        );
+                                        /////////////////
+                                        countryEnKey.clear();
+                                        countryArKey.clear();
+                                        Get.close(1);
+                                      },
                                     ),
                                   ],
                                 );
@@ -177,7 +229,8 @@ class _AddAddressPageState extends State<AddAddressPage> {
                       (mainController.selectedCountryEnItem == '' ||
                               mainController.selectedCountryArItem == '')
                           ? const SizedBox()
-                          : mainController.isGetProvinceEnListCircleShown
+                          : (mainController.isGetProvinceEnListCircleShown ||
+                                  mainController.isGetProvinceArListCircleShown)
                               ? const Center(child: CircularProgressIndicator())
                               : CustomDropDownButton(
                                   validator: (value) {
@@ -187,7 +240,12 @@ class _AddAddressPageState extends State<AddAddressPage> {
                                     return null;
                                   },
                                   lable: 'Province In English'.tr,
-                                  onChanged: (val) {},
+                                  onChanged: (val) {
+                                    int index = mainController.provinceEnList
+                                        .indexOf(val ?? '');
+                                    mainController.onChangeProvince(
+                                        index: index);
+                                  },
                                   suffixIcon: Icons.add_circle,
                                   onTapSuffixIcon: () {
                                     AppDialogs.showAppDialogWidget(
@@ -202,7 +260,23 @@ class _AddAddressPageState extends State<AddAddressPage> {
                                           hintEnText: 'Province In English'.tr,
                                           hintArText: 'Province In Arabic'.tr,
                                           title: 'Province'.tr,
-                                          onAdd: () {},
+                                          onAdd: () {
+                                            mainController.provinceEnList
+                                                .add(provinceEnKey.text);
+                                            mainController.provinceArList
+                                                .add(provinceArKey.text);
+                                            ///////////////////
+                                            int index = mainController
+                                                .provinceEnList
+                                                .indexOf(provinceEnKey.text);
+                                            mainController.onChangeProvince(
+                                              index: index,
+                                            );
+                                            /////////////////
+                                            provinceEnKey.clear();
+                                            provinceArKey.clear();
+                                            Get.close(1);
+                                          },
                                         ),
                                       ],
                                     );
@@ -219,7 +293,8 @@ class _AddAddressPageState extends State<AddAddressPage> {
                       (mainController.selectedCountryEnItem == '' ||
                               mainController.selectedCountryArItem == '')
                           ? const SizedBox()
-                          : mainController.isGetProvinceArListCircleShown
+                          : (mainController.isGetProvinceArListCircleShown ||
+                                  mainController.isGetProvinceEnListCircleShown)
                               ? const Center(child: CircularProgressIndicator())
                               : CustomDropDownButton(
                                   validator: (value) {
@@ -229,7 +304,13 @@ class _AddAddressPageState extends State<AddAddressPage> {
                                     return null;
                                   },
                                   lable: 'Province In Arabic'.tr,
-                                  onChanged: (val) {},
+                                  onChanged: (val) {
+                                    int index = mainController.provinceArList
+                                        .indexOf(val ?? '');
+                                    mainController.onChangeProvince(
+                                      index: index,
+                                    );
+                                  },
                                   suffixIcon: Icons.add_circle,
                                   onTapSuffixIcon: () {
                                     AppDialogs.showAppDialogWidget(
@@ -244,7 +325,23 @@ class _AddAddressPageState extends State<AddAddressPage> {
                                           hintEnText: 'Province In English'.tr,
                                           hintArText: 'Province In Arabic'.tr,
                                           title: 'Province'.tr,
-                                          onAdd: () {},
+                                          onAdd: () {
+                                            mainController.provinceEnList
+                                                .add(provinceEnKey.text);
+                                            mainController.provinceArList
+                                                .add(provinceArKey.text);
+                                            ///////////////////
+                                            int index = mainController
+                                                .provinceEnList
+                                                .indexOf(provinceArKey.text);
+                                            mainController.onChangeProvince(
+                                              index: index,
+                                            );
+                                            /////////////////
+                                            provinceEnKey.clear();
+                                            provinceArKey.clear();
+                                            Get.close(1);
+                                          },
                                         ),
                                       ],
                                     );
@@ -254,142 +351,283 @@ class _AddAddressPageState extends State<AddAddressPage> {
                                       mainController.selectedProvinceArItem,
                                 ),
                       /////////////////
-                      // SizedBox(
-                      //   height: ScreenSizeUtils.getHeightInPercent(context, 3),
-                      // ),
-                      // /////////////////
-                      // CustomDropDownButton(
-                      //   validator: (value) {
-                      //     if (value!.isEmpty) {
-                      //       return 'This field is required'.tr;
-                      //     }
-                      //     return null;
-                      //   },
-                      //   lable: 'City In English'.tr,
-                      //   onChanged: (val) {},
-                      //   suffixIcon: Icons.add_circle,
-                      //   onTapSuffixIcon: () {
-                      //     AppDialogs.showAppDialogWidget(
-                      //       context: context,
-                      //       title: '',
-                      //       hideTitle: true,
-                      //       actions: [
-                      //         buildAddAddressDialogActions(
-                      //           context: context,
-                      //           enController: cityEnKey,
-                      //           title: 'City In English'.tr,
-                      //           onAdd: () {},
-                      //         ),
-                      //       ],
-                      //     );
-                      //   },
-                      //   items: const ['', 'sy', 'ss', 'aa'],
-                      //   selectedItem: '',
-                      // ),
-                      // /////////////////
-                      // SizedBox(
-                      //   height: ScreenSizeUtils.getHeightInPercent(context, 3),
-                      // ),
-                      // /////////////////
-                      // CustomDropDownButton(
-                      //   validator: (value) {
-                      //     if (value!.isEmpty) {
-                      //       return 'This field is required'.tr;
-                      //     }
-                      //     return null;
-                      //   },
-                      //   lable: 'City In Arabic'.tr,
-                      //   onChanged: (val) {},
-                      //   suffixIcon: Icons.add_circle,
-                      //   onTapSuffixIcon: () {
-                      //     AppDialogs.showAppDialogWidget(
-                      //       context: context,
-                      //       title: '',
-                      //       hideTitle: true,
-                      //       actions: [
-                      //         buildAddAddressDialogActions(
-                      //           context: context,
-                      //           enController: cityArKey,
-                      //           title: 'City In Arabic'.tr,
-                      //           onAdd: () {},
-                      //         ),
-                      //       ],
-                      //     );
-                      //   },
-                      //   items: const ['', 'sy', 'ss', 'aa'],
-                      //   selectedItem: '',
-                      // ),
-                      // /////////////////
-                      // SizedBox(
-                      //   height: ScreenSizeUtils.getHeightInPercent(context, 3),
-                      // ),
-                      // /////////////////
-                      // CustomDropDownButton(
-                      //   validator: (value) {
-                      //     if (value!.isEmpty) {
-                      //       return 'This field is required'.tr;
-                      //     }
-                      //     return null;
-                      //   },
-                      //   lable: 'Town In Engilsh'.tr,
-                      //   onChanged: (val) {},
-                      //   suffixIcon: Icons.add_circle,
-                      //   onTapSuffixIcon: () {
-                      //     AppDialogs.showAppDialogWidget(
-                      //       context: context,
-                      //       title: '',
-                      //       hideTitle: true,
-                      //       actions: [
-                      //         buildAddAddressDialogActions(
-                      //           context: context,
-                      //           enController: townEnKey,
-                      //           title: 'Town In Engilsh'.tr,
-                      //           onAdd: () {},
-                      //         ),
-                      //       ],
-                      //     );
-                      //   },
-                      //   items: const ['', 'sy', 'ss', 'aa'],
-                      //   selectedItem: '',
-                      // ),
-                      // /////////////////
-                      // SizedBox(
-                      //   height: ScreenSizeUtils.getHeightInPercent(context, 3),
-                      // ),
-                      // /////////////////
-                      // CustomDropDownButton(
-                      //   validator: (value) {
-                      //     if (value!.isEmpty) {
-                      //       return 'This field is required'.tr;
-                      //     }
-                      //     return null;
-                      //   },
-                      //   lable: 'Town In Arabic'.tr,
-                      //   onChanged: (val) {},
-                      //   suffixIcon: Icons.add_circle,
-                      //   onTapSuffixIcon: () {
-                      //     AppDialogs.showAppDialogWidget(
-                      //       context: context,
-                      //       title: '',
-                      //       hideTitle: true,
-                      //       actions: [
-                      //         buildAddAddressDialogActions(
-                      //           context: context,
-                      //           enController: townArKey,
-                      //           title: 'Town In Arabic'.tr,
-                      //           onAdd: () {},
-                      //         ),
-                      //       ],
-                      //     );
-                      //   },
-                      //   items: const ['', 'sy', 'ss', 'aa'],
-                      //   selectedItem: '',
-                      // ),
-                      // /////////////////
-                      // SizedBox(
-                      //   height: ScreenSizeUtils.getHeightInPercent(context, 3),
-                      // ),
-                      // /////////////////
+                      SizedBox(
+                        height: ScreenSizeUtils.getHeightInPercent(context, 3),
+                      ),
+                      /////////////////
+                      (mainController.selectedProvinceEnItem == '' ||
+                              mainController.selectedProvinceArItem == '')
+                          ? const SizedBox()
+                          : (mainController.isGetCitiesEnListCircleShown ||
+                                  mainController.isGetCitiesArListCircleShown)
+                              ? const Center(child: CircularProgressIndicator())
+                              : CustomDropDownButton(
+                                  validator: (value) {
+                                    if (value!.isEmpty) {
+                                      return 'This field is required'.tr;
+                                    }
+                                    return null;
+                                  },
+                                  lable: 'City In English'.tr,
+                                  onChanged: (val) {
+                                    int index = mainController.citiesEnList
+                                        .indexOf(val ?? '');
+                                    mainController.onChangeCities(index: index);
+                                  },
+                                  suffixIcon: Icons.add_circle,
+                                  onTapSuffixIcon: () {
+                                    AppDialogs.showAppDialogWidget(
+                                      context: context,
+                                      title: '',
+                                      hideTitle: true,
+                                      actions: [
+                                        buildAddAddressDialogActions(
+                                          context: context,
+                                          enController: cityEnKey,
+                                          arController: cityArKey,
+                                          hintEnText: 'City In English'.tr,
+                                          hintArText: 'City In Arabic'.tr,
+                                          title: 'City'.tr,
+                                          onAdd: () {
+                                            mainController.citiesEnList
+                                                .add(cityEnKey.text);
+                                            mainController.citiesArList
+                                                .add(cityArKey.text);
+                                            ///////////////////
+                                            int index = mainController
+                                                .citiesEnList
+                                                .indexOf(cityEnKey.text);
+                                            mainController.onChangeCities(
+                                              index: index,
+                                            );
+                                            /////////////////
+                                            cityEnKey.clear();
+                                            cityArKey.clear();
+                                            Get.close(1);
+                                          },
+                                        ),
+                                      ],
+                                    );
+                                  },
+                                  items: mainController.citiesEnList,
+                                  selectedItem:
+                                      mainController.selectedCitiesEnItem,
+                                ),
+                      /////////////////
+                      SizedBox(
+                        height: ScreenSizeUtils.getHeightInPercent(context, 3),
+                      ),
+                      /////////////////
+                      (mainController.selectedProvinceEnItem == '' ||
+                              mainController.selectedProvinceArItem == '')
+                          ? const SizedBox()
+                          : (mainController.isGetCitiesArListCircleShown ||
+                                  mainController.isGetCitiesEnListCircleShown)
+                              ? const Center(child: CircularProgressIndicator())
+                              : CustomDropDownButton(
+                                  validator: (value) {
+                                    if (value!.isEmpty) {
+                                      return 'This field is required'.tr;
+                                    }
+                                    return null;
+                                  },
+                                  lable: 'City In Arabic'.tr,
+                                  onChanged: (val) {
+                                    int index = mainController.citiesArList
+                                        .indexOf(val ?? '');
+                                    mainController.onChangeCities(index: index);
+                                  },
+                                  suffixIcon: Icons.add_circle,
+                                  onTapSuffixIcon: () {
+                                    AppDialogs.showAppDialogWidget(
+                                      context: context,
+                                      title: '',
+                                      hideTitle: true,
+                                      actions: [
+                                        buildAddAddressDialogActions(
+                                          context: context,
+                                          enController: cityEnKey,
+                                          arController: cityArKey,
+                                          hintEnText: 'City In English'.tr,
+                                          hintArText: 'City In Arabic'.tr,
+                                          title: 'City'.tr,
+                                          onAdd: () {
+                                            mainController.citiesEnList
+                                                .add(cityEnKey.text);
+                                            mainController.citiesArList
+                                                .add(cityArKey.text);
+                                            ///////////////////
+                                            int index = mainController
+                                                .citiesEnList
+                                                .indexOf(cityArKey.text);
+                                            mainController.onChangeCities(
+                                              index: index,
+                                            );
+                                            /////////////////
+                                            cityEnKey.clear();
+                                            cityArKey.clear();
+                                            Get.close(1);
+                                          },
+                                        ),
+                                      ],
+                                    );
+                                  },
+                                  items: mainController.citiesArList,
+                                  selectedItem:
+                                      mainController.selectedCitiesArItem,
+                                ),
+                      /////////////////
+                      SizedBox(
+                        height: ScreenSizeUtils.getHeightInPercent(context, 3),
+                      ),
+                      /////////////////
+                      (mainController.selectedCitiesArItem == '' ||
+                              mainController.selectedCitiesArItem == '')
+                          ? const SizedBox()
+                          : (mainController.isGetTownsArListCircleShown ||
+                                  mainController.isGetTownsEnListCircleShown)
+                              ? const Center(child: CircularProgressIndicator())
+                              : CustomDropDownButton(
+                                  validator: (value) {
+                                    if (value!.isEmpty) {
+                                      return 'This field is required'.tr;
+                                    }
+                                    return null;
+                                  },
+                                  lable: 'Town In English'.tr,
+                                  onChanged: (val) {
+                                    int index = mainController.townsEnList
+                                        .indexOf(val ?? '');
+                                    mainController.onChangeTowns(index: index);
+                                  },
+                                  suffixIcon: Icons.add_circle,
+                                  onTapSuffixIcon: () {
+                                    AppDialogs.showAppDialogWidget(
+                                      context: context,
+                                      title: '',
+                                      hideTitle: true,
+                                      actions: [
+                                        buildAddAddressDialogActions(
+                                          context: context,
+                                          enController: townEnKey,
+                                          arController: townArKey,
+                                          hintEnText: 'Town In English'.tr,
+                                          hintArText: 'Town In Arabic'.tr,
+                                          title: 'Town'.tr,
+                                          onAdd: () {
+                                            mainController.townsEnList
+                                                .add(townEnKey.text);
+                                            mainController.townsArList
+                                                .add(townArKey.text);
+                                            ///////////////////
+                                            int index = mainController
+                                                .townsEnList
+                                                .indexOf(townEnKey.text);
+                                            mainController.onChangeTowns(
+                                              index: index,
+                                            );
+                                            /////////////////
+                                            townEnKey.clear();
+                                            townArKey.clear();
+                                            Get.close(1);
+                                          },
+                                        ),
+                                      ],
+                                    );
+                                  },
+                                  items: mainController.townsEnList,
+                                  selectedItem:
+                                      mainController.selectedTownsEnItem,
+                                ),
+                      /////////////////
+                      SizedBox(
+                        height: ScreenSizeUtils.getHeightInPercent(context, 3),
+                      ),
+                      /////////////////
+                      (mainController.selectedCitiesArItem == '' ||
+                              mainController.selectedCitiesArItem == '')
+                          ? const SizedBox()
+                          : (mainController.isGetTownsArListCircleShown ||
+                                  mainController.isGetTownsEnListCircleShown)
+                              ? const Center(child: CircularProgressIndicator())
+                              : CustomDropDownButton(
+                                  validator: (value) {
+                                    if (value!.isEmpty) {
+                                      return 'This field is required'.tr;
+                                    }
+                                    return null;
+                                  },
+                                  lable: 'Town In Arabic'.tr,
+                                  onChanged: (val) {
+                                    int index = mainController.townsArList
+                                        .indexOf(val ?? '');
+                                    mainController.onChangeTowns(index: index);
+                                  },
+                                  suffixIcon: Icons.add_circle,
+                                  onTapSuffixIcon: () {
+                                    AppDialogs.showAppDialogWidget(
+                                      context: context,
+                                      title: '',
+                                      hideTitle: true,
+                                      actions: [
+                                        buildAddAddressDialogActions(
+                                          context: context,
+                                          enController: townEnKey,
+                                          arController: townArKey,
+                                          hintEnText: 'Town In English'.tr,
+                                          hintArText: 'Town In Arabic'.tr,
+                                          title: 'Town'.tr,
+                                          onAdd: () {
+                                            mainController.townsEnList
+                                                .add(townEnKey.text);
+                                            mainController.townsArList
+                                                .add(townArKey.text);
+                                            ///////////////////
+                                            int index = mainController
+                                                .townsEnList
+                                                .indexOf(townArKey.text);
+                                            mainController.onChangeTowns(
+                                              index: index,
+                                            );
+                                            /////////////////
+                                            townEnKey.clear();
+                                            townArKey.clear();
+                                            Get.close(1);
+                                          },
+                                        ),
+                                      ],
+                                    );
+                                  },
+                                  items: mainController.townsArList,
+                                  selectedItem:
+                                      mainController.selectedTownsArItem,
+                                ),
+                      /////////////////
+                      SizedBox(
+                        height: ScreenSizeUtils.getHeightInPercent(context, 3),
+                      ),
+                      /////////////////
+                      (mainController.selectedTownsEnItem == '' ||
+                              mainController.selectedCitiesArItem == '')
+                          ? const SizedBox()
+                          : CustomTextField(
+                              controller: streetEnKey,
+                              hintText: 'Street In English'.tr,
+                              labelText: 'Street In English'.tr,
+                            ),
+                      /////////////////
+                      SizedBox(
+                        height: ScreenSizeUtils.getHeightInPercent(context, 3),
+                      ),
+                      //////////////////////////
+                      (mainController.selectedTownsEnItem == '' ||
+                              mainController.selectedCitiesArItem == '')
+                          ? const SizedBox()
+                          : CustomTextField(
+                              controller: streetArKey,
+                              hintText: 'Street In Arabic'.tr,
+                              labelText: 'Street In Arabic'.tr,
+                            ),
                       // CustomDropDownButton(
                       //   validator: (value) {
                       //     // if (value!.isEmpty) {
@@ -451,11 +689,32 @@ class _AddAddressPageState extends State<AddAddressPage> {
                       //   items: const ['', 'sy', 'ss', 'aa'],
                       //   selectedItem: '',
                       // ),
-                      // /////////////////
-                      // SizedBox(
-                      //   height: ScreenSizeUtils.getHeightInPercent(context, 3),
-                      // ),
-                      // /////////////////
+                      /////////////////
+                      SizedBox(
+                        height: ScreenSizeUtils.getHeightInPercent(context, 3),
+                      ),
+                      /////////////////
+                      (mainController.selectedTownsEnItem == '' ||
+                              mainController.selectedCitiesArItem == '')
+                          ? const SizedBox()
+                          : CustomTextField(
+                              controller: buildingEnKey,
+                              hintText: 'Building In English'.tr,
+                              labelText: 'Building In English'.tr,
+                            ),
+                      /////////////////
+                      SizedBox(
+                        height: ScreenSizeUtils.getHeightInPercent(context, 3),
+                      ),
+                      //////////////////////////
+                      (mainController.selectedTownsEnItem == '' ||
+                              mainController.selectedCitiesArItem == '')
+                          ? const SizedBox()
+                          : CustomTextField(
+                              controller: buildingArKey,
+                              hintText: 'Building In Arabic'.tr,
+                              labelText: 'Building In Arabic'.tr,
+                            ),
                       // CustomDropDownButton(
                       //   validator: (value) {
                       //     // if (value!.isEmpty) {
@@ -532,7 +791,23 @@ class _AddAddressPageState extends State<AddAddressPage> {
                                   title: 'Send Address'.tr,
                                   height: 60,
                                   onPress: () async {
-                                    if (formKey.currentState!.validate()) {
+                                    if (formKey.currentState!.validate() &&
+                                        !mainController
+                                            .isGetCountriesEnListCircleShown &&
+                                        !mainController
+                                            .isGetCountriesArListCircleShown &&
+                                        !mainController
+                                            .isGetCitiesEnListCircleShown &&
+                                        !mainController
+                                            .isGetCitiesArListCircleShown &&
+                                        !mainController
+                                            .isGetTownsEnListCircleShown &&
+                                        !mainController
+                                            .isGetTownsArListCircleShown &&
+                                        !mainController
+                                            .isGetProvinceEnListCircleShown &&
+                                        !mainController
+                                            .isGetProvinceArListCircleShown) {
                                       if (mainController.isMultiCoordinates) {
                                         debugPrint(
                                             'Number of Coordinates : ${mainController.multiCoordinatesData.length}');
@@ -549,16 +824,24 @@ class _AddAddressPageState extends State<AddAddressPage> {
                                         ////////////////////////////
                                         StoreGeoModel addressData =
                                             StoreGeoModel(
-                                          country: countryEnKey.text,
-                                          city: cityEnKey.text,
-                                          province: provinceEnKey.text,
-                                          town: townEnKey.text,
+                                          country: mainController
+                                              .selectedCountryEnItem,
+                                          city: mainController
+                                              .selectedCitiesEnItem,
+                                          province: mainController
+                                              .selectedProvinceEnItem,
+                                          town: mainController
+                                              .selectedTownsEnItem,
                                           street: streetEnKey.text,
                                           building: buildingEnKey.text,
-                                          countryAr: countryArKey.text,
-                                          cityAr: cityArKey.text,
-                                          provinceAr: provinceArKey.text,
-                                          townAr: townArKey.text,
+                                          countryAr: mainController
+                                              .selectedCountryArItem,
+                                          cityAr: mainController
+                                              .selectedCitiesArItem,
+                                          provinceAr: mainController
+                                              .selectedProvinceArItem,
+                                          townAr: mainController
+                                              .selectedTownsArItem,
                                           streetAr: streetArKey.text,
                                           buildingAr: buildingArKey.text,
                                           coordinates: coordinates,
@@ -568,36 +851,43 @@ class _AddAddressPageState extends State<AddAddressPage> {
                                           address: addressData,
                                         );
                                       } else {
-                                        bool check =
-                                            Get.previousRoute == Routes.mapPage;
-
                                         StoreGeoModel addressData =
                                             StoreGeoModel(
-                                          country: countryEnKey.text,
-                                          city: cityEnKey.text,
-                                          province: provinceEnKey.text,
-                                          town: townEnKey.text,
+                                          country: mainController
+                                              .selectedCountryEnItem,
+                                          city: mainController
+                                              .selectedCitiesEnItem,
+                                          province: mainController
+                                              .selectedProvinceEnItem,
+                                          town: mainController
+                                              .selectedTownsEnItem,
                                           street: streetEnKey.text,
                                           building: buildingEnKey.text,
-                                          countryAr: countryArKey.text,
-                                          cityAr: cityArKey.text,
-                                          provinceAr: provinceArKey.text,
-                                          townAr: townArKey.text,
+                                          countryAr: mainController
+                                              .selectedCountryArItem,
+                                          cityAr: mainController
+                                              .selectedCitiesArItem,
+                                          provinceAr: mainController
+                                              .selectedProvinceArItem,
+                                          townAr: mainController
+                                              .selectedTownsArItem,
                                           streetAr: streetArKey.text,
                                           buildingAr: buildingArKey.text,
                                           coordinates: [
                                             CoordinateModel(
-                                              latitude: check
+                                              latitude: mainController
+                                                      .isFromMapPage
                                                   ? mainController.mapCurrentLat
                                                   : mainController
                                                       .coordinatesData!
                                                       .latitude,
-                                              longitude: check
-                                                  ? mainController
-                                                      .mapCurrentLong
-                                                  : mainController
-                                                      .coordinatesData!
-                                                      .longitude,
+                                              longitude:
+                                                  mainController.isFromMapPage
+                                                      ? mainController
+                                                          .mapCurrentLong
+                                                      : mainController
+                                                          .coordinatesData!
+                                                          .longitude,
                                             )
                                           ],
                                         );
@@ -636,9 +926,9 @@ class _AddAddressPageState extends State<AddAddressPage> {
     required String hintArText,
     required void Function() onAdd,
   }) {
-    final GlobalKey<FormState> formKey = GlobalKey();
+    final GlobalKey<FormState> formKey1 = GlobalKey();
     return Form(
-      key: formKey,
+      key: formKey1,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.center,
@@ -695,7 +985,7 @@ class _AddAddressPageState extends State<AddAddressPage> {
             title: 'Add'.tr,
             height: 45,
             onPress: () {
-              if (formKey.currentState!.validate()) {
+              if (formKey1.currentState!.validate()) {
                 onAdd();
               }
             },

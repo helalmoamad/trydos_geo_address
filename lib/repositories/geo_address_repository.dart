@@ -60,4 +60,36 @@ class GeoAddressRepository {
       ),
     );
   }
+
+  Future<Either<Failure, AddressListModel>> getCitiesList({
+    required String country,
+    required String provinces,
+    required bool isEn,
+  }) async {
+    return RepoNetworkRequest.makeNetworkRequest<AddressListModel>(
+      networkInfo: networkInfo,
+      request: () => geoAddressApiService.getCitiesList(
+        country: country,
+        provinces: provinces,
+        isEn: isEn,
+      ),
+    );
+  }
+
+  Future<Either<Failure, AddressListModel>> getTownsList({
+    required String country,
+    required String provinces,
+    required String city,
+    required bool isEn,
+  }) async {
+    return RepoNetworkRequest.makeNetworkRequest<AddressListModel>(
+      networkInfo: networkInfo,
+      request: () => geoAddressApiService.getTownsList(
+        country: country,
+        provinces: provinces,
+        city: city,
+        isEn: isEn,
+      ),
+    );
+  }
 }

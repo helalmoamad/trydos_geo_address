@@ -229,6 +229,8 @@ class _MapPageState extends State<MapPage> {
           height: 50,
           width: ScreenSizeUtils.getWidthInPercent(context, 70),
           onPress: () {
+            mainController.isFromMapPage = true;
+            ////////////////////
             Get.toNamed(
               Routes.addAddressPage,
             );

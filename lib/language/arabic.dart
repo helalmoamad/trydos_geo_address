@@ -26,7 +26,7 @@ const Map<String, String> ar = {
   'City In Arabic': 'المدينة بالعربي',
   'Province In English': 'المحافظة بالانكليزي',
   'Province In Arabic': 'المحافظة بالعربي',
-  'Town In Engilsh': 'البلدة بالانكليزي',
+  'Town In English': 'البلدة بالانكليزي',
   'Town In Arabic': 'البلدة بالعربي ',
   'Street In English': 'الشارع بالانكليزي',
   'Street In Arabic': 'الشارع بالعربي',

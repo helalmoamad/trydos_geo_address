@@ -28,7 +28,6 @@ class AddressDataModel {
   final String building;
   final String street;
   final CoordinatesModel coordinates;
-  final String coordinateKey;
 
   AddressDataModel({
     required this.country,
@@ -38,7 +37,6 @@ class AddressDataModel {
     required this.building,
     required this.street,
     required this.coordinates,
-    required this.coordinateKey,
   });
 
   factory AddressDataModel.fromJson(Map<String, dynamic> json) =>
@@ -50,7 +48,6 @@ class AddressDataModel {
         building: json["building"],
         street: json["street"],
         coordinates: CoordinatesModel.fromJson(json["coordinates"]),
-        coordinateKey: json["coordinate_key"],
       );
 
   Map<String, dynamic> toJson() => {
@@ -61,7 +58,6 @@ class AddressDataModel {
         "building": building,
         "street": street,
         "coordinates": coordinates.toJson(),
-        "coordinate_key": coordinateKey,
       };
 }
 

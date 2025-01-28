@@ -21,14 +21,14 @@ class AppRoutes {
     //////////////
     GetPage(
       name: Routes.mapPage,
-      page: () => MapPage(),
-      binding: MainBinding(),
+      page: () => const MapPage(),
       transition: Transition.cupertino,
     ),
     //////////////
     GetPage(
       name: Routes.addAddressPage,
-      page: () => AddAddressPage(),
+      page: () => const AddAddressPage(),
+      binding: MainBinding(),
       transition: Transition.cupertino,
     ),
   ];

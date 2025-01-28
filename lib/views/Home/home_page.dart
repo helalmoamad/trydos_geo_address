@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:geo_address_app/controllers/Main/main_controller.dart';
-import 'package:geo_address_app/routes/routes.dart';
 import 'package:geo_address_app/shared/constants/color_constants.dart';
 import 'package:geo_address_app/shared/constants/rendering_ids.dart';
 import 'package:geo_address_app/shared/helpers/screen_size_utils.dart';
@@ -41,8 +40,7 @@ class HomePage extends StatelessWidget {
                             width:
                                 ScreenSizeUtils.getWidthInPercent(context, 70),
                             onPress: () async {
-                              // await mainController.getCurrentCoordinates();
-                              Get.toNamed(Routes.addAddressPage);
+                              await mainController.getCurrentCoordinates();
                             },
                           );
                   },
