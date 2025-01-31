@@ -310,6 +310,7 @@ class _MapPageState extends State<MapPage> {
         ), // San Francisco coordinates
         zoom: 12,
       ),
+      zoomControlsEnabled: false,
       markers: mainController.markers,
       polylines: mainController.polylines,
       onTap: (argument) {

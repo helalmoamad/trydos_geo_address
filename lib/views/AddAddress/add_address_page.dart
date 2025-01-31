@@ -11,6 +11,7 @@ import '../../shared/helpers/screen_size_utils.dart';
 import '../../shared/widgets/app_buttons.dart';
 import '../../shared/widgets/app_dialogs.dart';
 import '../../shared/widgets/custom_dropdown_button.dart';
+import '../../shared/widgets/snackbar_widgets.dart';
 import '../../shared/widgets/text_widget.dart';
 
 class AddAddressPage extends StatefulWidget {
@@ -137,21 +138,35 @@ class _AddAddressPageState extends State<AddAddressPage> {
                                       hintEnText: 'Country In English'.tr,
                                       title: 'Country'.tr,
                                       onAdd: () {
-                                        mainController.countriesEnList
-                                            .add(countryEnKey.text);
-                                        mainController.countriesArList
-                                            .add(countryArKey.text);
-                                        ///////////////////
-                                        int index = mainController
-                                            .countriesEnList
-                                            .indexOf(countryEnKey.text);
-                                        mainController.onChangeCountry(
-                                          index: index,
-                                        );
-                                        /////////////////
-                                        countryEnKey.clear();
-                                        countryArKey.clear();
-                                        Get.close(1);
+                                        bool check = mainController
+                                                .countriesEnList
+                                                .contains(countryEnKey.text) ||
+                                            mainController.countriesArList
+                                                .contains(countryArKey.text);
+                                        /////////////////////////
+                                        if (check) {
+                                          SnackBarWidgets.showFailureSnackBar(
+                                            title:
+                                                'This value already exists'.tr,
+                                            message: '',
+                                          );
+                                        } else {
+                                          mainController.countriesEnList
+                                              .add(countryEnKey.text);
+                                          mainController.countriesArList
+                                              .add(countryArKey.text);
+                                          ///////////////////
+                                          int index = mainController
+                                              .countriesEnList
+                                              .indexOf(countryEnKey.text);
+                                          mainController.onChangeCountry(
+                                            index: index,
+                                          );
+                                          /////////////////
+                                          countryEnKey.clear();
+                                          countryArKey.clear();
+                                          Get.close(1);
+                                        }
                                       },
                                     ),
                                   ],
@@ -197,21 +212,35 @@ class _AddAddressPageState extends State<AddAddressPage> {
                                       hintEnText: 'Country In English'.tr,
                                       title: 'Country'.tr,
                                       onAdd: () {
-                                        mainController.countriesEnList
-                                            .add(countryEnKey.text);
-                                        mainController.countriesArList
-                                            .add(countryArKey.text);
-                                        ///////////////////
-                                        int index = mainController
-                                            .countriesEnList
-                                            .indexOf(countryArKey.text);
-                                        mainController.onChangeCountry(
-                                          index: index,
-                                        );
-                                        /////////////////
-                                        countryEnKey.clear();
-                                        countryArKey.clear();
-                                        Get.close(1);
+                                        bool check = mainController
+                                                .countriesEnList
+                                                .contains(countryEnKey.text) ||
+                                            mainController.countriesArList
+                                                .contains(countryArKey.text);
+                                        /////////////////////////
+                                        if (check) {
+                                          SnackBarWidgets.showFailureSnackBar(
+                                            title:
+                                                'This value already exists'.tr,
+                                            message: '',
+                                          );
+                                        } else {
+                                          mainController.countriesEnList
+                                              .add(countryEnKey.text);
+                                          mainController.countriesArList
+                                              .add(countryArKey.text);
+                                          ///////////////////
+                                          int index = mainController
+                                              .countriesEnList
+                                              .indexOf(countryArKey.text);
+                                          mainController.onChangeCountry(
+                                            index: index,
+                                          );
+                                          /////////////////
+                                          countryEnKey.clear();
+                                          countryArKey.clear();
+                                          Get.close(1);
+                                        }
                                       },
                                     ),
                                   ],
@@ -261,21 +290,39 @@ class _AddAddressPageState extends State<AddAddressPage> {
                                           hintArText: 'Province In Arabic'.tr,
                                           title: 'Province'.tr,
                                           onAdd: () {
-                                            mainController.provinceEnList
-                                                .add(provinceEnKey.text);
-                                            mainController.provinceArList
-                                                .add(provinceArKey.text);
-                                            ///////////////////
-                                            int index = mainController
-                                                .provinceEnList
-                                                .indexOf(provinceEnKey.text);
-                                            mainController.onChangeProvince(
-                                              index: index,
-                                            );
-                                            /////////////////
-                                            provinceEnKey.clear();
-                                            provinceArKey.clear();
-                                            Get.close(1);
+                                            bool check = mainController
+                                                    .provinceEnList
+                                                    .contains(
+                                                        provinceEnKey.text) ||
+                                                mainController.provinceArList
+                                                    .contains(
+                                                        provinceArKey.text);
+                                            /////////////////////////
+                                            if (check) {
+                                              SnackBarWidgets
+                                                  .showFailureSnackBar(
+                                                title:
+                                                    'This value already exists'
+                                                        .tr,
+                                                message: '',
+                                              );
+                                            } else {
+                                              mainController.provinceEnList
+                                                  .add(provinceEnKey.text);
+                                              mainController.provinceArList
+                                                  .add(provinceArKey.text);
+                                              ///////////////////
+                                              int index = mainController
+                                                  .provinceEnList
+                                                  .indexOf(provinceEnKey.text);
+                                              mainController.onChangeProvince(
+                                                index: index,
+                                              );
+                                              /////////////////
+                                              provinceEnKey.clear();
+                                              provinceArKey.clear();
+                                              Get.close(1);
+                                            }
                                           },
                                         ),
                                       ],
@@ -326,21 +373,39 @@ class _AddAddressPageState extends State<AddAddressPage> {
                                           hintArText: 'Province In Arabic'.tr,
                                           title: 'Province'.tr,
                                           onAdd: () {
-                                            mainController.provinceEnList
-                                                .add(provinceEnKey.text);
-                                            mainController.provinceArList
-                                                .add(provinceArKey.text);
-                                            ///////////////////
-                                            int index = mainController
-                                                .provinceEnList
-                                                .indexOf(provinceArKey.text);
-                                            mainController.onChangeProvince(
-                                              index: index,
-                                            );
-                                            /////////////////
-                                            provinceEnKey.clear();
-                                            provinceArKey.clear();
-                                            Get.close(1);
+                                            bool check = mainController
+                                                    .provinceEnList
+                                                    .contains(
+                                                        provinceEnKey.text) ||
+                                                mainController.provinceArList
+                                                    .contains(
+                                                        provinceArKey.text);
+                                            /////////////////////////
+                                            if (check) {
+                                              SnackBarWidgets
+                                                  .showFailureSnackBar(
+                                                title:
+                                                    'This value already exists'
+                                                        .tr,
+                                                message: '',
+                                              );
+                                            } else {
+                                              mainController.provinceEnList
+                                                  .add(provinceEnKey.text);
+                                              mainController.provinceArList
+                                                  .add(provinceArKey.text);
+                                              ///////////////////
+                                              int index = mainController
+                                                  .provinceEnList
+                                                  .indexOf(provinceArKey.text);
+                                              mainController.onChangeProvince(
+                                                index: index,
+                                              );
+                                              /////////////////
+                                              provinceEnKey.clear();
+                                              provinceArKey.clear();
+                                              Get.close(1);
+                                            }
                                           },
                                         ),
                                       ],
@@ -389,21 +454,37 @@ class _AddAddressPageState extends State<AddAddressPage> {
                                           hintArText: 'City In Arabic'.tr,
                                           title: 'City'.tr,
                                           onAdd: () {
-                                            mainController.citiesEnList
-                                                .add(cityEnKey.text);
-                                            mainController.citiesArList
-                                                .add(cityArKey.text);
-                                            ///////////////////
-                                            int index = mainController
-                                                .citiesEnList
-                                                .indexOf(cityEnKey.text);
-                                            mainController.onChangeCities(
-                                              index: index,
-                                            );
-                                            /////////////////
-                                            cityEnKey.clear();
-                                            cityArKey.clear();
-                                            Get.close(1);
+                                            bool check = mainController
+                                                    .citiesEnList
+                                                    .contains(cityEnKey.text) ||
+                                                mainController.citiesArList
+                                                    .contains(cityArKey.text);
+                                            /////////////////////////
+                                            if (check) {
+                                              SnackBarWidgets
+                                                  .showFailureSnackBar(
+                                                title:
+                                                    'This value already exists'
+                                                        .tr,
+                                                message: '',
+                                              );
+                                            } else {
+                                              mainController.citiesEnList
+                                                  .add(cityEnKey.text);
+                                              mainController.citiesArList
+                                                  .add(cityArKey.text);
+                                              ///////////////////
+                                              int index = mainController
+                                                  .citiesEnList
+                                                  .indexOf(cityEnKey.text);
+                                              mainController.onChangeCities(
+                                                index: index,
+                                              );
+                                              /////////////////
+                                              cityEnKey.clear();
+                                              cityArKey.clear();
+                                              Get.close(1);
+                                            }
                                           },
                                         ),
                                       ],
@@ -452,21 +533,37 @@ class _AddAddressPageState extends State<AddAddressPage> {
                                           hintArText: 'City In Arabic'.tr,
                                           title: 'City'.tr,
                                           onAdd: () {
-                                            mainController.citiesEnList
-                                                .add(cityEnKey.text);
-                                            mainController.citiesArList
-                                                .add(cityArKey.text);
-                                            ///////////////////
-                                            int index = mainController
-                                                .citiesEnList
-                                                .indexOf(cityArKey.text);
-                                            mainController.onChangeCities(
-                                              index: index,
-                                            );
-                                            /////////////////
-                                            cityEnKey.clear();
-                                            cityArKey.clear();
-                                            Get.close(1);
+                                            bool check = mainController
+                                                    .citiesEnList
+                                                    .contains(cityEnKey.text) ||
+                                                mainController.citiesArList
+                                                    .contains(cityArKey.text);
+                                            /////////////////////////
+                                            if (check) {
+                                              SnackBarWidgets
+                                                  .showFailureSnackBar(
+                                                title:
+                                                    'This value already exists'
+                                                        .tr,
+                                                message: '',
+                                              );
+                                            } else {
+                                              mainController.citiesEnList
+                                                  .add(cityEnKey.text);
+                                              mainController.citiesArList
+                                                  .add(cityArKey.text);
+                                              ///////////////////
+                                              int index = mainController
+                                                  .citiesEnList
+                                                  .indexOf(cityArKey.text);
+                                              mainController.onChangeCities(
+                                                index: index,
+                                              );
+                                              /////////////////
+                                              cityEnKey.clear();
+                                              cityArKey.clear();
+                                              Get.close(1);
+                                            }
                                           },
                                         ),
                                       ],
@@ -515,21 +612,37 @@ class _AddAddressPageState extends State<AddAddressPage> {
                                           hintArText: 'Town In Arabic'.tr,
                                           title: 'Town'.tr,
                                           onAdd: () {
-                                            mainController.townsEnList
-                                                .add(townEnKey.text);
-                                            mainController.townsArList
-                                                .add(townArKey.text);
-                                            ///////////////////
-                                            int index = mainController
-                                                .townsEnList
-                                                .indexOf(townEnKey.text);
-                                            mainController.onChangeTowns(
-                                              index: index,
-                                            );
-                                            /////////////////
-                                            townEnKey.clear();
-                                            townArKey.clear();
-                                            Get.close(1);
+                                            bool check = mainController
+                                                    .townsEnList
+                                                    .contains(townEnKey.text) ||
+                                                mainController.townsArList
+                                                    .contains(townArKey.text);
+                                            /////////////////////////
+                                            if (check) {
+                                              SnackBarWidgets
+                                                  .showFailureSnackBar(
+                                                title:
+                                                    'This value already exists'
+                                                        .tr,
+                                                message: '',
+                                              );
+                                            } else {
+                                              mainController.townsEnList
+                                                  .add(townEnKey.text);
+                                              mainController.townsArList
+                                                  .add(townArKey.text);
+                                              ///////////////////
+                                              int index = mainController
+                                                  .townsEnList
+                                                  .indexOf(townEnKey.text);
+                                              mainController.onChangeTowns(
+                                                index: index,
+                                              );
+                                              /////////////////
+                                              townEnKey.clear();
+                                              townArKey.clear();
+                                              Get.close(1);
+                                            }
                                           },
                                         ),
                                       ],
@@ -578,21 +691,37 @@ class _AddAddressPageState extends State<AddAddressPage> {
                                           hintArText: 'Town In Arabic'.tr,
                                           title: 'Town'.tr,
                                           onAdd: () {
-                                            mainController.townsEnList
-                                                .add(townEnKey.text);
-                                            mainController.townsArList
-                                                .add(townArKey.text);
-                                            ///////////////////
-                                            int index = mainController
-                                                .townsEnList
-                                                .indexOf(townArKey.text);
-                                            mainController.onChangeTowns(
-                                              index: index,
-                                            );
-                                            /////////////////
-                                            townEnKey.clear();
-                                            townArKey.clear();
-                                            Get.close(1);
+                                            bool check = mainController
+                                                    .townsEnList
+                                                    .contains(townEnKey.text) ||
+                                                mainController.townsArList
+                                                    .contains(townArKey.text);
+                                            /////////////////////////
+                                            if (check) {
+                                              SnackBarWidgets
+                                                  .showFailureSnackBar(
+                                                title:
+                                                    'This value already exists'
+                                                        .tr,
+                                                message: '',
+                                              );
+                                            } else {
+                                              mainController.townsEnList
+                                                  .add(townEnKey.text);
+                                              mainController.townsArList
+                                                  .add(townArKey.text);
+                                              ///////////////////
+                                              int index = mainController
+                                                  .townsEnList
+                                                  .indexOf(townArKey.text);
+                                              mainController.onChangeTowns(
+                                                index: index,
+                                              );
+                                              /////////////////
+                                              townEnKey.clear();
+                                              townArKey.clear();
+                                              Get.close(1);
+                                            }
                                           },
                                         ),
                                       ],
@@ -628,67 +757,6 @@ class _AddAddressPageState extends State<AddAddressPage> {
                               hintText: 'Street In Arabic'.tr,
                               labelText: 'Street In Arabic'.tr,
                             ),
-                      // CustomDropDownButton(
-                      //   validator: (value) {
-                      //     // if (value!.isEmpty) {
-                      //     //   return 'This field is required'.tr;
-                      //     // }
-                      //     return null;
-                      //   },
-                      //   lable: 'Street In English'.tr,
-                      //   onChanged: (val) {},
-                      //   suffixIcon: Icons.add_circle,
-                      //   onTapSuffixIcon: () {
-                      //     AppDialogs.showAppDialogWidget(
-                      //       context: context,
-                      //       title: '',
-                      //       hideTitle: true,
-                      //       actions: [
-                      //         buildAddAddressDialogActions(
-                      //           context: context,
-                      //           enController: streetEnKey,
-                      //           title: 'Street In English'.tr,
-                      //           onAdd: () {},
-                      //         ),
-                      //       ],
-                      //     );
-                      //   },
-                      //   items: const ['', 'sy', 'ss', 'aa'],
-                      //   selectedItem: '',
-                      // ),
-                      // /////////////////
-                      // SizedBox(
-                      //   height: ScreenSizeUtils.getHeightInPercent(context, 3),
-                      // ),
-                      // /////////////////
-                      // CustomDropDownButton(
-                      //   validator: (value) {
-                      //     // if (value!.isEmpty) {
-                      //     //   return 'This field is required'.tr;
-                      //     // }
-                      //     return null;
-                      //   },
-                      //   lable: 'Street In Arabic'.tr,
-                      //   onChanged: (val) {},
-                      //   suffixIcon: Icons.add_circle,
-                      //   onTapSuffixIcon: () {
-                      //     AppDialogs.showAppDialogWidget(
-                      //       context: context,
-                      //       title: '',
-                      //       hideTitle: true,
-                      //       actions: [
-                      //         buildAddAddressDialogActions(
-                      //           context: context,
-                      //           enController: streetArKey,
-                      //           title: 'Street In Arabic'.tr,
-                      //           onAdd: () {},
-                      //         ),
-                      //       ],
-                      //     );
-                      //   },
-                      //   items: const ['', 'sy', 'ss', 'aa'],
-                      //   selectedItem: '',
-                      // ),
                       /////////////////
                       SizedBox(
                         height: ScreenSizeUtils.getHeightInPercent(context, 3),
@@ -715,67 +783,6 @@ class _AddAddressPageState extends State<AddAddressPage> {
                               hintText: 'Building In Arabic'.tr,
                               labelText: 'Building In Arabic'.tr,
                             ),
-                      // CustomDropDownButton(
-                      //   validator: (value) {
-                      //     // if (value!.isEmpty) {
-                      //     //   return 'This field is required'.tr;
-                      //     // }
-                      //     return null;
-                      //   },
-                      //   lable: 'Building In English'.tr,
-                      //   onChanged: (val) {},
-                      //   suffixIcon: Icons.add_circle,
-                      //   onTapSuffixIcon: () {
-                      //     AppDialogs.showAppDialogWidget(
-                      //       context: context,
-                      //       title: '',
-                      //       hideTitle: true,
-                      //       actions: [
-                      //         buildAddAddressDialogActions(
-                      //           context: context,
-                      //           enController: buildingEnKey,
-                      //           title: 'Building In English'.tr,
-                      //           onAdd: () {},
-                      //         ),
-                      //       ],
-                      //     );
-                      //   },
-                      //   items: const ['', 'sy', 'ss', 'aa'],
-                      //   selectedItem: '',
-                      // ),
-                      // /////////////////
-                      // SizedBox(
-                      //   height: ScreenSizeUtils.getHeightInPercent(context, 3),
-                      // ),
-                      // /////////////////
-                      // CustomDropDownButton(
-                      //   validator: (value) {
-                      //     // if (value!.isEmpty) {
-                      //     //   return 'This field is required'.tr;
-                      //     // }
-                      //     return null;
-                      //   },
-                      //   lable: 'Building In Arabic'.tr,
-                      //   onChanged: (val) {},
-                      //   suffixIcon: Icons.add_circle,
-                      //   onTapSuffixIcon: () {
-                      //     AppDialogs.showAppDialogWidget(
-                      //       context: context,
-                      //       title: '',
-                      //       hideTitle: true,
-                      //       actions: [
-                      //         buildAddAddressDialogActions(
-                      //           context: context,
-                      //           enController: buildingArKey,
-                      //           title: 'Building In Arabic'.tr,
-                      //           onAdd: () {},
-                      //         ),
-                      //       ],
-                      //     );
-                      //   },
-                      //   items: const ['', 'sy', 'ss', 'aa'],
-                      //   selectedItem: '',
-                      // ),
                       /////////////////
                       SizedBox(
                         height: ScreenSizeUtils.getHeightInPercent(context, 7),
@@ -873,23 +880,28 @@ class _AddAddressPageState extends State<AddAddressPage> {
                                               .selectedTownsArItem,
                                           streetAr: streetArKey.text,
                                           buildingAr: buildingArKey.text,
-                                          coordinates: [
-                                            CoordinateModel(
-                                              latitude: mainController
-                                                      .isFromMapPage
-                                                  ? mainController.mapCurrentLat
-                                                  : mainController
-                                                      .coordinatesData!
-                                                      .latitude,
-                                              longitude:
-                                                  mainController.isFromMapPage
-                                                      ? mainController
-                                                          .mapCurrentLong
-                                                      : mainController
-                                                          .coordinatesData!
-                                                          .longitude,
-                                            )
-                                          ],
+                                          coordinates: mainController
+                                                  .isFromMapPage
+                                              ? mainController.markers
+                                                  .map(
+                                                    (e) => CoordinateModel(
+                                                      latitude:
+                                                          e.position.latitude,
+                                                      longitude:
+                                                          e.position.longitude,
+                                                    ),
+                                                  )
+                                                  .toList()
+                                              : [
+                                                  CoordinateModel(
+                                                    latitude: mainController
+                                                        .coordinatesData!
+                                                        .latitude,
+                                                    longitude: mainController
+                                                        .coordinatesData!
+                                                        .longitude,
+                                                  )
+                                                ],
                                         );
                                         ///////////////
                                         await mainController.storeCoordinates(

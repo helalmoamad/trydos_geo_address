@@ -874,7 +874,7 @@ class MainController extends GetxController {
         ),
       );
     } else {
-      addNewPointToPolylines(newPosition: position);
+      addNewPointToPolylines();
     }
 
     update([RenderingIds.moveMapMarkerId]);
@@ -911,14 +911,14 @@ class MainController extends GetxController {
     }
   }
 
-  void addNewPointToPolylines({
-    required LatLng newPosition,
-  }) {
+  void addNewPointToPolylines() {
     Polyline polyline = polylines.toList()[0];
 
-    List<LatLng> polylinePoints = polyline.points;
-
-    polylinePoints.add(newPosition);
+    List<LatLng> polylinePoints = markers
+        .map(
+          (e) => e.position,
+        )
+        .toList();
 
     polylines.remove(polyline);
 

@@ -53,4 +53,5 @@ const Map<String, String> en = {
   'Please enter Arabic characters only': 'Please enter Arabic characters only',
   'Please enter English characters only':
       'Please enter English characters only',
+  'This value already exists': 'This value already exists',
 };
