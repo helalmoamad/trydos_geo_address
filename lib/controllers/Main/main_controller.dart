@@ -2,11 +2,12 @@ import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:geo_address_app/routes/routes.dart';
+import 'package:geo_address_app/shared/constants/color_constants.dart';
 import 'package:geo_address_app/shared/global_functions/global_functions.dart';
 import 'package:geo_address_app/shared/network_info/network_info.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
-import 'package:latlong2/latlong.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../models/address_model.dart';
 import '../../models/store_geo_address.dart';
 import '../../providers/Address_list_providers/get_cities_list_provider.dart';
@@ -52,8 +53,8 @@ class MainController extends GetxController {
   Position? coordinatesData;
   List<Position> multiCoordinatesData = [];
 
-  double mapCurrentLat = 0.0;
-  double mapCurrentLong = 0.0;
+  double mapCurrentLat = 33.5132;
+  double mapCurrentLong = 36.2768;
 
   bool isNoConnectionMessageShown = false;
   bool isBackConnectionMessageShown = true;
@@ -195,6 +196,23 @@ class MainController extends GetxController {
               if (isForMap) {
                 mapCurrentLat = position.latitude;
                 mapCurrentLong = position.longitude;
+                /////////////////////////////////////////////////
+                LatLng positionVar = LatLng(
+                  mapCurrentLat,
+                  mapCurrentLong,
+                );
+                addNewMarker(
+                  position: positionVar,
+                );
+                /////////////
+                polylines.add(
+                  Polyline(
+                    polylineId: PolylineId(polylineNewId),
+                    points: [positionVar],
+                    color: AppColors.primaryDark,
+                    width: 4,
+                  ),
+                );
               } else {
                 coordinatesData = position;
               }
@@ -314,17 +332,6 @@ class MainController extends GetxController {
     hideGetMultiCoordinatesCircleIndicator();
     isFromMapPage = false;
     Get.toNamed(Routes.addAddressPage);
-  }
-
-  void moveMapMarker({required LatLng point}) {
-    mapCurrentLat = point.latitude;
-    mapCurrentLong = point.longitude;
-    debugPrint('new location : ${point.latitude} , ${point.longitude}');
-    update([RenderingIds.moveMapMarkerId]);
-    if (addressData != null) {
-      addressData = null;
-      update([RenderingIds.getAddressId]);
-    }
   }
 
   ////////////////////////////////////////////////////
@@ -774,16 +781,6 @@ class MainController extends GetxController {
     selectedTownsEnItem = townsEnList[index];
     selectedTownsArItem = townsArList[index];
 
-    // selectedProvinceEnItem = '';
-    // selectedProvinceArItem = '';
-    // provinceEnList = [''];
-    // provinceArList = [''];
-
-    // Future.wait([
-    //   getProvinceList(isEn: true, country: selectedCountryEnItem),
-    //   getProvinceList(isEn: false, country: selectedCountryArItem),
-    // ]);
-
     update([RenderingIds.addressListId]);
   }
 
@@ -828,6 +825,110 @@ class MainController extends GetxController {
         isEn ? hideGetTownsCircleIndicator() : hideGetTownsArCircleIndicator();
         /////////////////
       },
+    );
+  }
+
+  ///////////////////
+  // for map
+  GoogleMapController? mapController;
+  Set<Marker> markers = {};
+  Set<Polyline> polylines = {};
+  int markerNewId = 0;
+  String polylineNewId = 'polyline0';
+  String? seletedMarkerId;
+
+  void resetMapVars() {
+    markers = {};
+    polylines = {};
+    markerNewId = 0;
+    seletedMarkerId = null;
+  }
+
+  void addNewMarker({
+    required LatLng position,
+    String? id,
+  }) {
+    final String markerId = id ?? 'marker${markerNewId++}';
+    debugPrint('markerId : $markerId');
+    markers.add(
+      Marker(
+        markerId: MarkerId(markerId),
+        draggable: true,
+        position: position,
+        onTap: () {
+          seletedMarkerId = markerId;
+        },
+        onDragEnd: (newPosition) {
+          moveMapMarker(markerId: markerId, newPosition: newPosition);
+        },
+      ),
+    );
+
+    if (polylines.isEmpty) {
+      polylines.add(
+        Polyline(
+          polylineId: PolylineId(polylineNewId),
+          points: [position],
+          color: AppColors.primaryDark,
+          width: 4,
+        ),
+      );
+    } else {
+      addNewPointToPolylines(newPosition: position);
+    }
+
+    update([RenderingIds.moveMapMarkerId]);
+  }
+
+  void onMapCreated(GoogleMapController controller) async {
+    mapController = controller;
+  }
+
+  void moveMapMarker({
+    required String markerId,
+    required LatLng newPosition,
+  }) {
+    markers.removeWhere(
+      (element) {
+        return element.markerId.value == markerId;
+      },
+    );
+
+    polylines.removeWhere(
+      (element) {
+        return element.polylineId.value == markerId;
+      },
+    );
+
+    addNewMarker(position: newPosition, id: markerId);
+
+    debugPrint(
+        'new location : ${newPosition.latitude} , ${newPosition.longitude}');
+
+    if (addressData != null) {
+      addressData = null;
+      update([RenderingIds.getAddressId]);
+    }
+  }
+
+  void addNewPointToPolylines({
+    required LatLng newPosition,
+  }) {
+    Polyline polyline = polylines.toList()[0];
+
+    List<LatLng> polylinePoints = polyline.points;
+
+    polylinePoints.add(newPosition);
+
+    polylines.remove(polyline);
+
+    polylines.add(
+      Polyline(
+        polylineId: PolylineId(polylineNewId),
+        points: polylinePoints,
+        color: AppColors.primaryDark,
+        width: 4,
+      ),
     );
   }
 

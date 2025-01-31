@@ -50,4 +50,7 @@ const Map<String, String> en = {
   'There is no address for this Coordinates':
       'There is no address for this Coordinates',
   'Add': 'Add',
+  'Please enter Arabic characters only': 'Please enter Arabic characters only',
+  'Please enter English characters only':
+      'Please enter English characters only',
 };

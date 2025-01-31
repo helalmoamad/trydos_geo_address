@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_map/flutter_map.dart';
 import 'package:geo_address_app/routes/routes.dart';
 import 'package:geo_address_app/shared/constants/rendering_ids.dart';
 import 'package:get/get.dart';
-import 'package:latlong2/latlong.dart';
+import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../controllers/Main/main_controller.dart';
-import '../../models/address_model.dart';
 import '../../shared/constants/color_constants.dart';
 import '../../shared/helpers/responsive.dart';
 import '../../shared/helpers/screen_size_utils.dart';
@@ -26,8 +24,13 @@ class _MapPageState extends State<MapPage> {
   @override
   void initState() {
     super.initState();
-    /////////////////////////
-    mainController.getCurrentCoordinates(isForMap: true);
+    ///////////////
+    getData();
+  }
+
+  void getData() async {
+    mainController.resetMapVars();
+    await mainController.getCurrentCoordinates(isForMap: true);
   }
 
   @override
@@ -160,7 +163,7 @@ class _MapPageState extends State<MapPage> {
                 ///////////
                 buildAddressItem(
                   title: 'Street'.tr,
-                  value: mainController.addressData!.street,
+                  value: mainController.addressData!.street!,
                 ),
                 ////////
                 SizedBox(
@@ -169,7 +172,7 @@ class _MapPageState extends State<MapPage> {
                 ///////////
                 buildAddressItem(
                   title: 'Building'.tr,
-                  value: mainController.addressData!.building,
+                  value: mainController.addressData!.building!,
                 ),
                 ////////
               ],
@@ -254,14 +257,14 @@ class _MapPageState extends State<MapPage> {
           height: 50,
           width: ScreenSizeUtils.getWidthInPercent(context, 70),
           onPress: () async {
-            CoordinatesModel coordinates = CoordinatesModel(
-              lat: mainController.mapCurrentLat,
-              lon: mainController.mapCurrentLong,
-            );
-            ///////////////////////
-            await mainController.getAddressByCoordinates(
-              coordinates: coordinates,
-            );
+            // CoordinatesModel coordinates = CoordinatesModel(
+            //   lat: mainController.mapCurrentLat,
+            //   lon: mainController.mapCurrentLong,
+            // );
+            // ///////////////////////
+            // await mainController.getAddressByCoordinates(
+            //   coordinates: coordinates,
+            // );
           },
         ),
       ),
@@ -297,42 +300,29 @@ class _MapPageState extends State<MapPage> {
 
   //////////////////////////
   Widget buildMap() {
-    return FlutterMap(
-      options: MapOptions(
-        initialCenter: LatLng(
+    return GoogleMap(
+      onMapCreated: mainController.onMapCreated,
+      mapType: MapType.hybrid,
+      initialCameraPosition: CameraPosition(
+        target: LatLng(
           mainController.mapCurrentLat,
           mainController.mapCurrentLong,
-        ),
-        initialZoom: 7,
-        maxZoom: 20,
-        minZoom: 3,
-        onTap: (tapPosition, point) {
-          mainController.moveMapMarker(point: point);
-        },
+        ), // San Francisco coordinates
+        zoom: 12,
       ),
-      children: [
-        TileLayer(
-          urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-          userAgentPackageName: 'com.example.app',
-        ),
-        MarkerLayer(
-          markers: [
-            Marker(
-              point: LatLng(
-                mainController.mapCurrentLat,
-                mainController.mapCurrentLong,
-              ),
-              width: 100,
-              height: 100,
-              child: const Icon(
-                Icons.location_on,
-                color: AppColors.primaryDark,
-              ),
-            ),
-            ///////
-          ],
-        ),
-      ],
+      markers: mainController.markers,
+      polylines: mainController.polylines,
+      onTap: (argument) {
+        if (mainController.seletedMarkerId != null) {
+          mainController.moveMapMarker(
+            markerId: mainController.seletedMarkerId!,
+            newPosition: argument,
+          );
+        }
+      },
+      onLongPress: (argument) {
+        mainController.addNewMarker(position: argument, id: null);
+      },
     );
   }
 }

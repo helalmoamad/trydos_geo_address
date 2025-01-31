@@ -953,8 +953,11 @@ class _AddAddressPageState extends State<AddAddressPage> {
             hintText: hintEnText,
             labelText: hintEnText,
             validator: (val) {
-              if (val!.isEmpty) {
+              if (val == null || val.isEmpty) {
                 return 'This field is required'.tr;
+              }
+              if (!RegExp(r'^[a-zA-Z\s]+$').hasMatch(val)) {
+                return 'Please enter English characters only'.tr;
               }
               return null;
             },
@@ -969,8 +972,11 @@ class _AddAddressPageState extends State<AddAddressPage> {
             hintText: hintArText,
             labelText: hintArText,
             validator: (val) {
-              if (val!.isEmpty) {
+              if (val == null || val.isEmpty) {
                 return 'This field is required'.tr;
+              }
+              if (!RegExp(r'^[\u0600-\u06FF\s]+$').hasMatch(val)) {
+                return 'Please enter Arabic characters only'.tr;
               }
               return null;
             },
@@ -1008,3 +1014,4 @@ class _AddAddressPageState extends State<AddAddressPage> {
     );
   }
 }
+//

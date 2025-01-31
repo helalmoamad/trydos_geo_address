@@ -50,4 +50,6 @@ const Map<String, String> ar = {
   'There is no address for this Coordinates':
       'لم يتم العثور على عنوان لهذه الإحداثيات',
   'Add': 'إضافة',
+  'Please enter Arabic characters only': 'يرجى إدخال أحرف باللغة العربية',
+  'Please enter English characters only': 'يرجى إدخال أحرف باللغة الانكليزية',
 };

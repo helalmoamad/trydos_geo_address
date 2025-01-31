@@ -25,8 +25,8 @@ class AddressDataModel {
   final String city;
   final String province;
   final String town;
-  final String building;
-  final String street;
+  final String? building;
+  final String? street;
   final CoordinatesModel coordinates;
 
   AddressDataModel({
@@ -45,8 +45,8 @@ class AddressDataModel {
         city: json["city"],
         province: json["province"],
         town: json["town"],
-        building: json["building"],
-        street: json["street"],
+        building: json["building"] ?? '',
+        street: json["street"] ?? '',
         coordinates: CoordinatesModel.fromJson(json["coordinates"]),
       );
 
@@ -55,8 +55,8 @@ class AddressDataModel {
         "city": city,
         "province": province,
         "town": town,
-        "building": building,
-        "street": street,
+        "building": building ?? '',
+        "street": street ?? '',
         "coordinates": coordinates.toJson(),
       };
 }
