@@ -54,4 +54,7 @@ const Map<String, String> en = {
   'Please enter English characters only':
       'Please enter English characters only',
   'This value already exists': 'This value already exists',
+  'You should select marker': 'You should select marker',
+  'Please enter English characters with upper case only':
+      'Please enter English characters with upper case only',
 };

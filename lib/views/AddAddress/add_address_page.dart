@@ -16,7 +16,6 @@ import '../../shared/widgets/text_widget.dart';
 
 class AddAddressPage extends StatefulWidget {
   const AddAddressPage({super.key});
-
   @override
   State<AddAddressPage> createState() => _AddAddressPageState();
 }
@@ -29,6 +28,8 @@ class _AddAddressPageState extends State<AddAddressPage> {
   final TextEditingController countryEnKey = TextEditingController();
 
   final TextEditingController countryArKey = TextEditingController();
+
+  final TextEditingController countryIsoKey = TextEditingController();
 
   final TextEditingController cityEnKey = TextEditingController();
 
@@ -134,8 +135,10 @@ class _AddAddressPageState extends State<AddAddressPage> {
                                       context: context,
                                       enController: countryEnKey,
                                       arController: countryArKey,
+                                      isoController: countryIsoKey,
                                       hintArText: 'Country In Arabic'.tr,
                                       hintEnText: 'Country In English'.tr,
+                                      hintIsoText: 'Country Iso',
                                       title: 'Country'.tr,
                                       onAdd: () {
                                         bool check = mainController
@@ -155,6 +158,8 @@ class _AddAddressPageState extends State<AddAddressPage> {
                                               .add(countryEnKey.text);
                                           mainController.countriesArList
                                               .add(countryArKey.text);
+                                          mainController.countriesIsoList
+                                              .add(countryIsoKey.text);
                                           ///////////////////
                                           int index = mainController
                                               .countriesEnList
@@ -165,6 +170,7 @@ class _AddAddressPageState extends State<AddAddressPage> {
                                           /////////////////
                                           countryEnKey.clear();
                                           countryArKey.clear();
+                                          countryIsoKey.clear();
                                           Get.close(1);
                                         }
                                       },
@@ -208,8 +214,10 @@ class _AddAddressPageState extends State<AddAddressPage> {
                                       context: context,
                                       enController: countryEnKey,
                                       arController: countryArKey,
+                                      isoController: countryIsoKey,
                                       hintArText: 'Country In Arabic'.tr,
                                       hintEnText: 'Country In English'.tr,
+                                      hintIsoText: 'Country Iso',
                                       title: 'Country'.tr,
                                       onAdd: () {
                                         bool check = mainController
@@ -217,6 +225,8 @@ class _AddAddressPageState extends State<AddAddressPage> {
                                                 .contains(countryEnKey.text) ||
                                             mainController.countriesArList
                                                 .contains(countryArKey.text);
+                                        mainController.countriesIsoList
+                                            .add(countryIsoKey.text);
                                         /////////////////////////
                                         if (check) {
                                           SnackBarWidgets.showFailureSnackBar(
@@ -239,6 +249,7 @@ class _AddAddressPageState extends State<AddAddressPage> {
                                           /////////////////
                                           countryEnKey.clear();
                                           countryArKey.clear();
+                                          countryIsoKey.clear();
                                           Get.close(1);
                                         }
                                       },
@@ -428,9 +439,6 @@ class _AddAddressPageState extends State<AddAddressPage> {
                               ? const Center(child: CircularProgressIndicator())
                               : CustomDropDownButton(
                                   validator: (value) {
-                                    if (value!.isEmpty) {
-                                      return 'This field is required'.tr;
-                                    }
                                     return null;
                                   },
                                   lable: 'City In English'.tr,
@@ -507,9 +515,6 @@ class _AddAddressPageState extends State<AddAddressPage> {
                               ? const Center(child: CircularProgressIndicator())
                               : CustomDropDownButton(
                                   validator: (value) {
-                                    if (value!.isEmpty) {
-                                      return 'This field is required'.tr;
-                                    }
                                     return null;
                                   },
                                   lable: 'City In Arabic'.tr,
@@ -578,17 +583,14 @@ class _AddAddressPageState extends State<AddAddressPage> {
                         height: ScreenSizeUtils.getHeightInPercent(context, 3),
                       ),
                       /////////////////
-                      (mainController.selectedCitiesArItem == '' ||
-                              mainController.selectedCitiesArItem == '')
+                      (mainController.selectedProvinceEnItem == '' ||
+                              mainController.selectedProvinceArItem == '')
                           ? const SizedBox()
                           : (mainController.isGetTownsArListCircleShown ||
                                   mainController.isGetTownsEnListCircleShown)
                               ? const Center(child: CircularProgressIndicator())
                               : CustomDropDownButton(
                                   validator: (value) {
-                                    if (value!.isEmpty) {
-                                      return 'This field is required'.tr;
-                                    }
                                     return null;
                                   },
                                   lable: 'Town In English'.tr,
@@ -657,17 +659,14 @@ class _AddAddressPageState extends State<AddAddressPage> {
                         height: ScreenSizeUtils.getHeightInPercent(context, 3),
                       ),
                       /////////////////
-                      (mainController.selectedCitiesArItem == '' ||
-                              mainController.selectedCitiesArItem == '')
+                      (mainController.selectedProvinceEnItem == '' ||
+                              mainController.selectedProvinceArItem == '')
                           ? const SizedBox()
                           : (mainController.isGetTownsArListCircleShown ||
                                   mainController.isGetTownsEnListCircleShown)
                               ? const Center(child: CircularProgressIndicator())
                               : CustomDropDownButton(
                                   validator: (value) {
-                                    if (value!.isEmpty) {
-                                      return 'This field is required'.tr;
-                                    }
                                     return null;
                                   },
                                   lable: 'Town In Arabic'.tr,
@@ -736,8 +735,8 @@ class _AddAddressPageState extends State<AddAddressPage> {
                         height: ScreenSizeUtils.getHeightInPercent(context, 3),
                       ),
                       /////////////////
-                      (mainController.selectedTownsEnItem == '' ||
-                              mainController.selectedCitiesArItem == '')
+                      (mainController.selectedProvinceEnItem == '' ||
+                              mainController.selectedProvinceArItem == '')
                           ? const SizedBox()
                           : CustomTextField(
                               controller: streetEnKey,
@@ -749,8 +748,8 @@ class _AddAddressPageState extends State<AddAddressPage> {
                         height: ScreenSizeUtils.getHeightInPercent(context, 3),
                       ),
                       //////////////////////////
-                      (mainController.selectedTownsEnItem == '' ||
-                              mainController.selectedCitiesArItem == '')
+                      (mainController.selectedProvinceEnItem == '' ||
+                              mainController.selectedProvinceArItem == '')
                           ? const SizedBox()
                           : CustomTextField(
                               controller: streetArKey,
@@ -762,8 +761,8 @@ class _AddAddressPageState extends State<AddAddressPage> {
                         height: ScreenSizeUtils.getHeightInPercent(context, 3),
                       ),
                       /////////////////
-                      (mainController.selectedTownsEnItem == '' ||
-                              mainController.selectedCitiesArItem == '')
+                      (mainController.selectedProvinceEnItem == '' ||
+                              mainController.selectedProvinceArItem == '')
                           ? const SizedBox()
                           : CustomTextField(
                               controller: buildingEnKey,
@@ -775,8 +774,8 @@ class _AddAddressPageState extends State<AddAddressPage> {
                         height: ScreenSizeUtils.getHeightInPercent(context, 3),
                       ),
                       //////////////////////////
-                      (mainController.selectedTownsEnItem == '' ||
-                              mainController.selectedCitiesArItem == '')
+                      (mainController.selectedProvinceEnItem == '' ||
+                              mainController.selectedProvinceArItem == '')
                           ? const SizedBox()
                           : CustomTextField(
                               controller: buildingArKey,
@@ -828,11 +827,17 @@ class _AddAddressPageState extends State<AddAddressPage> {
                                                 longitude: p.longitude),
                                           );
                                         }
+                                        int index = mainController
+                                            .countriesEnList
+                                            .indexOf(mainController
+                                                .selectedCountryEnItem);
                                         ////////////////////////////
                                         StoreGeoModel addressData =
                                             StoreGeoModel(
                                           country: mainController
                                               .selectedCountryEnItem,
+                                          countryIso: mainController
+                                              .countriesIsoList[index],
                                           city: mainController
                                               .selectedCitiesEnItem,
                                           province: mainController
@@ -858,10 +863,17 @@ class _AddAddressPageState extends State<AddAddressPage> {
                                           address: addressData,
                                         );
                                       } else {
+                                        int index = mainController
+                                            .countriesEnList
+                                            .indexOf(mainController
+                                                .selectedCountryEnItem);
+
                                         StoreGeoModel addressData =
                                             StoreGeoModel(
                                           country: mainController
                                               .selectedCountryEnItem,
+                                          countryIso: mainController
+                                              .countriesIsoList[index],
                                           city: mainController
                                               .selectedCitiesEnItem,
                                           province: mainController
@@ -933,9 +945,11 @@ class _AddAddressPageState extends State<AddAddressPage> {
     required BuildContext context,
     required TextEditingController enController,
     required TextEditingController arController,
+    TextEditingController? isoController,
     required String title,
     required String hintEnText,
     required String hintArText,
+    String hintIsoText = '',
     required void Function() onAdd,
   }) {
     final GlobalKey<FormState> formKey1 = GlobalKey();
@@ -990,9 +1004,31 @@ class _AddAddressPageState extends State<AddAddressPage> {
               if (!RegExp(r'^[\u0600-\u06FF\s]+$').hasMatch(val)) {
                 return 'Please enter Arabic characters only'.tr;
               }
+              if (!RegExp(r'^[A-Z\s]+$').hasMatch(val)) {
+                return 'Please enter English characters with upper case only'
+                    .tr;
+              }
               return null;
             },
           ),
+          /////////////////
+          SizedBox(
+            height: ScreenSizeUtils.getHeightInPercent(context, 3),
+          ),
+          //////////////////////////
+          isoController == null
+              ? const SizedBox()
+              : CustomTextField(
+                  controller: isoController,
+                  hintText: hintIsoText,
+                  labelText: hintIsoText,
+                  validator: (val) {
+                    if (val == null || val.isEmpty) {
+                      return 'This field is required'.tr;
+                    }
+                    return null;
+                  },
+                ),
           /////////////////
           SizedBox(
             height: ScreenSizeUtils.getHeightInPercent(context, 3),

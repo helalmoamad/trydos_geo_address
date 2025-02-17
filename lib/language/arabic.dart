@@ -53,4 +53,7 @@ const Map<String, String> ar = {
   'Please enter Arabic characters only': 'يرجى إدخال أحرف باللغة العربية',
   'Please enter English characters only': 'يرجى إدخال أحرف باللغة الانكليزية',
   'This value already exists': 'هذه القيمة موجودة مسبقاُ',
+  'You should select marker': 'يجب اختيار مؤشر',
+  'Please enter English characters with upper case only':
+      'يرجى إدخال أحرف انكليزية بحروف كبيرة',
 };

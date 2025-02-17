@@ -27,6 +27,11 @@ class CustomDrawer extends StatelessWidget {
               child: Align(
                 alignment: AlignmentDirectional.topEnd,
                 child: GestureDetector(
+                  onLongPress: () async {
+                    await PrefsFunctions.reloadPrefs();
+                    ///////////////////////////////////////
+                    Get.toNamed(Routes.infoForDeveloper);
+                  },
                   onTap: () => Navigator.of(context).pop(),
                   child: Container(
                     decoration: const BoxDecoration(

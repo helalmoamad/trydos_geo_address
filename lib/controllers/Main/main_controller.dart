@@ -8,6 +8,7 @@ import 'package:geo_address_app/shared/network_info/network_info.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
+import '../../models/RequestInfo/request_info_model.dart';
 import '../../models/address_model.dart';
 import '../../models/store_geo_address.dart';
 import '../../providers/Address_list_providers/get_cities_list_provider.dart';
@@ -17,6 +18,7 @@ import '../../providers/Address_list_providers/get_towns_list_provider.dart';
 import '../../providers/Geo_address_providers/get_address_by_coordinates_provider.dart';
 import '../../providers/Geo_address_providers/store_coordinates_provider.dart';
 import '../../shared/constants/failure_messages.dart';
+import '../../shared/constants/prefs_keys.dart';
 import '../../shared/constants/rendering_ids.dart';
 import '../../shared/constants/settings_constants.dart';
 import '../../shared/constants/success_messages.dart';
@@ -354,6 +356,7 @@ class MainController extends GetxController {
       },
       (data) async {
         hideSaveAddressCircleIndicator();
+        resetMapVars();
         /////////////////
         Get.back();
         ///////////////////
@@ -436,6 +439,7 @@ class MainController extends GetxController {
 
   List<String> countriesEnList = [''];
   List<String> countriesArList = [''];
+  List<String> countriesIsoList = [''];
 
   String selectedCountryEnItem = '';
   String selectedCountryArItem = '';
@@ -491,12 +495,27 @@ class MainController extends GetxController {
         );
       },
       (data) async {
+        countriesIsoList = data.data
+            .map(
+              (e) => e.countryIso,
+            )
+            .toList();
+        countriesIsoList.insert(0, '');
+        /////////////
         if (isEn) {
-          countriesEnList = data.data;
+          countriesEnList = data.data
+              .map(
+                (e) => e.country,
+              )
+              .toList();
           countriesEnList.insert(0, '');
           selectedCountryEnItem = countriesEnList[0];
         } else {
-          countriesArList = data.data;
+          countriesArList = data.data
+              .map(
+                (e) => e.country,
+              )
+              .toList();
           countriesArList.insert(0, '');
           selectedCountryArItem = countriesArList[0];
         }
@@ -842,11 +861,14 @@ class MainController extends GetxController {
     polylines = {};
     markerNewId = 0;
     seletedMarkerId = null;
+
+    update([RenderingIds.moveMapMarkerId]);
   }
 
   void addNewMarker({
     required LatLng position,
     String? id,
+    bool isAddNewpolyline = true,
   }) {
     final String markerId = id ?? 'marker${markerNewId++}';
     debugPrint('markerId : $markerId');
@@ -874,16 +896,20 @@ class MainController extends GetxController {
         ),
       );
     } else {
-      addNewPointToPolylines();
+      if (isAddNewpolyline) {
+        addNewPointToPolylines();
+      }
     }
 
     update([RenderingIds.moveMapMarkerId]);
   }
 
+/////////////////////////////////////////////
   void onMapCreated(GoogleMapController controller) async {
     mapController = controller;
   }
 
+//////////////////////////////////////////////
   void moveMapMarker({
     required String markerId,
     required LatLng newPosition,
@@ -891,12 +917,6 @@ class MainController extends GetxController {
     markers.removeWhere(
       (element) {
         return element.markerId.value == markerId;
-      },
-    );
-
-    polylines.removeWhere(
-      (element) {
-        return element.polylineId.value == markerId;
       },
     );
 
@@ -948,5 +968,21 @@ class MainController extends GetxController {
 
   Future<void> saveLanguage(String lang) async {
     await PrefsFunctions.setLanLocal(lanLocal: lang);
+  }
+
+  int moreDeveloperInfoIndex = 0;
+
+  Future<void> removeAllRequestsInfo() async {
+    await PrefsFunctions.deleteAllLocalStorageData(key: PrefsKeys.requestsInfo);
+    update();
+  }
+
+  Future<void> removeRequestFromDeveloperInfo(int index) async {
+    await PrefsFunctions.deleteLocalStorageData(
+      index: index,
+      fromJson: RequestInfoModel.fromJson,
+      key: PrefsKeys.requestsInfo,
+    );
+    update();
   }
 }

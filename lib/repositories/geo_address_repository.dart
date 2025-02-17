@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:dartz/dartz.dart';
 import '../models/address_list_model.dart';
 import '../models/address_model.dart';
+import '../models/country_model.dart';
 import '../models/store_geo_address.dart';
 import '../services/networking/geo_address_api_service.dart';
 import '../shared/errors/failures.dart';
@@ -37,10 +38,10 @@ class GeoAddressRepository {
     );
   }
 
-  Future<Either<Failure, AddressListModel>> getCountriesList({
+  Future<Either<Failure, CountryModel>> getCountriesList({
     required bool isEn,
   }) async {
-    return RepoNetworkRequest.makeNetworkRequest<AddressListModel>(
+    return RepoNetworkRequest.makeNetworkRequest<CountryModel>(
       networkInfo: networkInfo,
       request: () => geoAddressApiService.getCountriesList(
         isEn: isEn,

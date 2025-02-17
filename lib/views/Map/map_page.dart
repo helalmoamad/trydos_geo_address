@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:geo_address_app/routes/routes.dart';
 import 'package:geo_address_app/shared/constants/rendering_ids.dart';
@@ -5,7 +6,6 @@ import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../controllers/Main/main_controller.dart';
 import '../../shared/constants/color_constants.dart';
-import '../../shared/helpers/responsive.dart';
 import '../../shared/helpers/screen_size_utils.dart';
 import '../../shared/widgets/app_buttons.dart';
 import '../../shared/widgets/custom_drawer.dart';
@@ -68,9 +68,11 @@ class _MapPageState extends State<MapPage> {
                                       vertical: 20,
                                       horizontal: 20,
                                     ),
-                                    child: Responsive.isTablet(context)
-                                        ? buildTabletButtons()
-                                        : buildMobileButtons(context),
+                                    child:
+                                        // Responsive.isTablet(context)
+                                        //     ? buildTabletButtons()
+                                        //     :
+                                        buildMobileButtons(context),
                                   );
                           },
                         ),
@@ -145,7 +147,7 @@ class _MapPageState extends State<MapPage> {
                 ///////////
                 buildAddressItem(
                   title: 'City'.tr,
-                  value: mainController.addressData!.city,
+                  value: mainController.addressData!.city!,
                 ),
                 ////////
                 SizedBox(
@@ -154,7 +156,7 @@ class _MapPageState extends State<MapPage> {
                 ///////////
                 buildAddressItem(
                   title: 'Town'.tr,
-                  value: mainController.addressData!.town,
+                  value: mainController.addressData!.town!,
                 ),
                 ////////
                 SizedBox(
@@ -230,44 +232,79 @@ class _MapPageState extends State<MapPage> {
           backgroundColor: AppColors.primaryDark,
           title: 'Add Address'.tr,
           height: 50,
-          width: ScreenSizeUtils.getWidthInPercent(context, 70),
+          width: ScreenSizeUtils.getWidthInPercent(context, 60),
           onPress: () {
-            mainController.isFromMapPage = true;
-            ////////////////////
-            Get.toNamed(
-              Routes.addAddressPage,
-            );
+            if (mainController.markers.isNotEmpty) {
+              mainController.isFromMapPage = true;
+              ////////////////////
+              Get.toNamed(
+                Routes.addAddressPage,
+              );
+            }
           },
         ),
       ),
       //////////
-      isWidth
-          ? const SizedBox(
-              width: 10,
-            )
-          : const SizedBox(
-              height: 10,
-            ),
-      //////////////////
-      Expanded(
-        flex: isWidth ? 1 : 0,
-        child: AppButton.normalButton(
-          backgroundColor: AppColors.blackDark,
-          title: 'Get Address'.tr,
-          height: 50,
-          width: ScreenSizeUtils.getWidthInPercent(context, 70),
-          onPress: () async {
-            // CoordinatesModel coordinates = CoordinatesModel(
-            //   lat: mainController.mapCurrentLat,
-            //   lon: mainController.mapCurrentLong,
-            // );
-            // ///////////////////////
-            // await mainController.getAddressByCoordinates(
-            //   coordinates: coordinates,
-            // );
-          },
-        ),
-      ),
+      // isWidth
+      //     ? const SizedBox(
+      //         width: 10,
+      //       )
+      //     : const SizedBox(
+      //         height: 10,
+      //       ),
+      // //////////////////
+      // Expanded(
+      //   flex: isWidth ? 1 : 0,
+      //   child: AppButton.normalButton(
+      //     backgroundColor: AppColors.blackDark,
+      //     title: 'Get Address'.tr,
+      //     height: 50,
+      //     width: ScreenSizeUtils.getWidthInPercent(context, 70),
+      //     onPress: () async {
+      //       if (mainController.seletedMarkerId == null) {
+      //         SnackBarWidgets.showFailureSnackBar(
+      //           title: 'You should select marker'.tr,
+      //           message: '',
+      //         );
+      //       } else {
+      //         LatLng point = mainController.markers
+      //             .toList()
+      //             .firstWhere(
+      //               (element) =>
+      //                   mainController.seletedMarkerId ==
+      //                   element.markerId.value,
+      //             )
+      //             .position;
+
+      //         debugPrint('polylines ////');
+
+      //         debugPrint(mainController.polylines
+      //             .toList()[0]
+      //             .points
+      //             .toList()
+      //             .toString());
+
+      //         debugPrint('markers ////');
+
+      //         debugPrint(mainController.markers
+      //             .map(
+      //               (e) => e.position,
+      //             )
+      //             .toList()
+      //             .toString());
+      //         ///////////////////////////////
+      //         CoordinatesModel coordinates = CoordinatesModel(
+      //           lat: point.latitude,
+      //           lon: point.longitude,
+      //         );
+      //         ///////////////////////
+      //         await mainController.getAddressByCoordinates(
+      //           coordinates: coordinates,
+      //         );
+      //       }
+      //     },
+      //   ),
+      // ),
     ];
   }
 
@@ -298,6 +335,28 @@ class _MapPageState extends State<MapPage> {
     );
   }
 
+  double _degreesToRadians(double degrees) {
+    return degrees * pi / 180;
+  }
+
+  /// Calculate the distance between two coordinates using the Haversine formula
+  double _calculateDistance(
+      double lat1, double lon1, double lat2, double lon2) {
+    const double R = 6371000; // Radius of Earth in meters
+    double dLat = _degreesToRadians(lat2 - lat1);
+    double dLon = _degreesToRadians(lon2 - lon1);
+
+    double a = sin(dLat / 2) * sin(dLat / 2) +
+        cos(_degreesToRadians(lat1)) *
+            cos(_degreesToRadians(lat2)) *
+            sin(dLon / 2) *
+            sin(dLon / 2);
+
+    double c = 2 * atan2(sqrt(a), sqrt(1 - a));
+
+    return R * c; // Distance in meters
+  }
+
   //////////////////////////
   Widget buildMap() {
     return GoogleMap(
@@ -307,13 +366,14 @@ class _MapPageState extends State<MapPage> {
         target: LatLng(
           mainController.mapCurrentLat,
           mainController.mapCurrentLong,
-        ), // San Francisco coordinates
+        ),
         zoom: 12,
       ),
-      zoomControlsEnabled: false,
+      zoomControlsEnabled: true,
       markers: mainController.markers,
       polylines: mainController.polylines,
       onTap: (argument) {
+        debugPrint(argument.toString());
         if (mainController.seletedMarkerId != null) {
           mainController.moveMapMarker(
             markerId: mainController.seletedMarkerId!,
@@ -322,6 +382,37 @@ class _MapPageState extends State<MapPage> {
         }
       },
       onLongPress: (argument) {
+        debugPrint('onLongPress');
+        debugPrint(argument.toString());
+
+        // Check if the position already exists
+        bool exists =
+            mainController.markers.any((marker) => marker.position == argument);
+
+        if (exists) {
+          debugPrint("Marker already exists at this position!");
+          return;
+        }
+
+        // Check if position is too close to any existing marker
+        for (var marker in mainController.markers) {
+          double distance = _calculateDistance(
+            argument.latitude,
+            argument.longitude,
+            marker.position.latitude,
+            marker.position.longitude,
+          );
+
+          double minDistanceThreshold = 50.0;
+
+          if (distance < minDistanceThreshold) {
+            debugPrint("Too close to another marker!");
+            return;
+          }
+        }
+
+        debugPrint("Added //////////////////");
+
         mainController.addNewMarker(position: argument, id: null);
       },
     );

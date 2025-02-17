@@ -22,9 +22,9 @@ class AddressModel {
 
 class AddressDataModel {
   final String country;
-  final String city;
+  final String? city;
   final String province;
-  final String town;
+  final String? town;
   final String? building;
   final String? street;
   final CoordinatesModel coordinates;
@@ -42,9 +42,9 @@ class AddressDataModel {
   factory AddressDataModel.fromJson(Map<String, dynamic> json) =>
       AddressDataModel(
         country: json["country"],
-        city: json["city"],
+        city: json["city"] ?? '',
         province: json["province"],
-        town: json["town"],
+        town: json["town"] ?? '',
         building: json["building"] ?? '',
         street: json["street"] ?? '',
         coordinates: CoordinatesModel.fromJson(json["coordinates"]),
@@ -55,8 +55,8 @@ class AddressDataModel {
         "city": city,
         "province": province,
         "town": town,
-        "building": building ?? '',
-        "street": street ?? '',
+        "building": building,
+        "street": street,
         "coordinates": coordinates.toJson(),
       };
 }

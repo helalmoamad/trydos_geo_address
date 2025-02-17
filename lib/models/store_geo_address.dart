@@ -1,5 +1,6 @@
 class StoreGeoModel {
   final String country;
+  final String countryIso;
   final String province;
   final String city;
   final String town;
@@ -15,6 +16,7 @@ class StoreGeoModel {
 
   StoreGeoModel({
     required this.country,
+    required this.countryIso,
     required this.province,
     required this.city,
     required this.town,
@@ -31,6 +33,7 @@ class StoreGeoModel {
 
   factory StoreGeoModel.fromJson(Map<String, dynamic> json) => StoreGeoModel(
         country: json["country"],
+        countryIso: json["country_iso"],
         province: json["province"],
         city: json["city"],
         town: json["town"],
@@ -48,15 +51,16 @@ class StoreGeoModel {
 
   Map<String, dynamic> toJson() => {
         "country": country,
-        "city": city,
+        "country_iso": countryIso,
+        "city": city == '' ? null : city,
         "province": province,
-        "town": town,
+        "town": town == '' ? null : town,
         "street": street,
         "building": building,
         "country_ar": countryAr,
-        "city_ar": cityAr,
+        "city_ar": cityAr == '' ? null : cityAr,
         "province_ar": provinceAr,
-        "town_ar": townAr,
+        "town_ar": townAr == '' ? null : townAr,
         "street_ar": streetAr,
         "building_ar": buildingAr,
         "coordinates": List<dynamic>.from(coordinates.map((x) => x.toJson())),

@@ -2,6 +2,7 @@ import '../../controllers/Client/client_service.dart';
 import '../../controllers/Client/timer_service.dart';
 import '../../models/address_list_model.dart';
 import '../../models/address_model.dart';
+import '../../models/country_model.dart';
 import '../../models/store_geo_address.dart';
 import 'api_config/api_methods.dart';
 
@@ -14,7 +15,7 @@ abstract class GeoAddressApiService {
     required CoordinatesModel coordinates,
   });
 
-  Future<AddressListModel> getCountriesList({
+  Future<CountryModel> getCountriesList({
     required bool isEn,
   });
 
@@ -88,12 +89,12 @@ class GeoAddressApiServiceImpWithHttp implements GeoAddressApiService {
   }
 
   @override
-  Future<AddressListModel> getCountriesList({
+  Future<CountryModel> getCountriesList({
     required bool isEn,
   }) async {
     clientController.reOpenClient();
 
-    final response = await ApiMethods.getRequest<AddressListModel>(
+    final response = await ApiMethods.getRequest<CountryModel>(
       urlPath: 'addresses/get-countries-list',
       token: '',
       client: clientController.globalClient,
@@ -101,7 +102,7 @@ class GeoAddressApiServiceImpWithHttp implements GeoAddressApiService {
       isGlobalTimer: true,
       isLan: true,
       isEn: isEn,
-      fromJson: AddressListModel.fromJson,
+      fromJson: CountryModel.fromJson,
     );
 
     return response;
