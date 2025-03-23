@@ -6,6 +6,7 @@ import '../../controllers/Main/main_controller.dart';
 import '../../models/store_geo_address.dart';
 import '../../shared/constants/color_constants.dart';
 import '../../shared/constants/rendering_ids.dart';
+import '../../shared/global_functions/prefs.dart';
 import '../../shared/helpers/responsive.dart';
 import '../../shared/helpers/screen_size_utils.dart';
 import '../../shared/widgets/app_buttons.dart';
@@ -59,29 +60,38 @@ class _AddAddressPageState extends State<AddAddressPage> {
   }
 
   void getCountriesData() async {
-    mainController.selectedCountryEnItem = '';
-    mainController.selectedCountryArItem = '';
-    mainController.countriesEnList = [''];
-    mainController.countriesArList = [''];
+    mainController.selectedCountryEnItem =
+        PrefsFunctions.getCountryEnLocal() ?? '';
+    mainController.selectedCountryArItem =
+        PrefsFunctions.getCountryArLocal() ?? '';
+    mainController.countriesEnList = [PrefsFunctions.getCountryEnLocal() ?? ''];
+    mainController.countriesArList = [PrefsFunctions.getCountryArLocal() ?? ''];
 
-    mainController.selectedProvinceEnItem = '';
-    mainController.selectedProvinceArItem = '';
-    mainController.provinceEnList = [''];
-    mainController.provinceArList = [''];
+    mainController.selectedProvinceEnItem =
+        PrefsFunctions.getProvinceEnLocal() ?? '';
+    mainController.selectedProvinceArItem =
+        PrefsFunctions.getProvinceArLocal() ?? '';
+    mainController.provinceEnList = [PrefsFunctions.getProvinceEnLocal() ?? ''];
+    mainController.provinceArList = [PrefsFunctions.getProvinceArLocal() ?? ''];
 
-    mainController.selectedCitiesEnItem = '';
-    mainController.selectedCitiesArItem = '';
-    mainController.citiesEnList = [''];
-    mainController.citiesArList = [''];
+    mainController.selectedCitiesEnItem =
+        PrefsFunctions.getCitiesEnLocal() ?? '';
+    mainController.selectedCitiesArItem =
+        PrefsFunctions.getCitiesArLocal() ?? '';
+    mainController.citiesEnList = [PrefsFunctions.getCitiesEnLocal() ?? ''];
+    mainController.citiesArList = [PrefsFunctions.getCitiesArLocal() ?? ''];
 
-    mainController.selectedTownsEnItem = '';
-    mainController.selectedTownsArItem = '';
-    mainController.townsEnList = [''];
-    mainController.townsArList = [''];
-    Future.wait([
-      mainController.getCountriesList(isEn: true),
-      mainController.getCountriesList(isEn: false),
-    ]);
+    mainController.selectedTownsEnItem = PrefsFunctions.getTownsEnLocal() ?? '';
+    mainController.selectedTownsArItem = PrefsFunctions.getTownsArLocal() ?? '';
+    mainController.townsEnList = [PrefsFunctions.getTownsEnLocal() ?? ''];
+    mainController.townsArList = [PrefsFunctions.getTownsArLocal() ?? ''];
+
+    Future.wait(
+      [
+        mainController.getCountriesList(isEn: true),
+        mainController.getCountriesList(isEn: false),
+      ],
+    );
   }
 
   @override
@@ -1004,10 +1014,7 @@ class _AddAddressPageState extends State<AddAddressPage> {
               if (!RegExp(r'^[\u0600-\u06FF\s]+$').hasMatch(val)) {
                 return 'Please enter Arabic characters only'.tr;
               }
-              if (!RegExp(r'^[A-Z\s]+$').hasMatch(val)) {
-                return 'Please enter English characters with upper case only'
-                    .tr;
-              }
+
               return null;
             },
           ),
@@ -1025,6 +1032,10 @@ class _AddAddressPageState extends State<AddAddressPage> {
                   validator: (val) {
                     if (val == null || val.isEmpty) {
                       return 'This field is required'.tr;
+                    }
+                    if (!RegExp(r'^[A-Z\s]+$').hasMatch(val)) {
+                      return 'Please enter English characters with upper case only'
+                          .tr;
                     }
                     return null;
                   },
@@ -1062,4 +1073,3 @@ class _AddAddressPageState extends State<AddAddressPage> {
     );
   }
 }
-//

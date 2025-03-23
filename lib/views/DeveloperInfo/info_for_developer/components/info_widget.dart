@@ -17,7 +17,7 @@ class InfoWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     final data = PrefsFunctions.getLocalStorageData(
       fromJson: RequestInfoModel.fromJson,
-      key: PrefsKeys.requestsInfo,
+      key: PrefsKeys.requestsInfoKey,
     );
     return SizedBox(
       width: double.infinity,

@@ -32,7 +32,7 @@ class RequestConfig {
     await PrefsFunctions.setLocalStorageData(
       infoData: data,
       fromJson: RequestInfoModel.fromJson,
-      key: PrefsKeys.requestsInfo,
+      key: PrefsKeys.requestsInfoKey,
       maxNumberOfData: 100,
     );
   }

@@ -1,6 +1,6 @@
 class AddressListModel {
   final String status;
-  final List<String> data;
+  final List<String>? data;
 
   AddressListModel({
     required this.status,
@@ -10,6 +10,8 @@ class AddressListModel {
   factory AddressListModel.fromJson(Map<String, dynamic> json) =>
       AddressListModel(
         status: json["status"],
-        data: List<String>.from(json["data"].map((x) => x)),
+        data: json["data"] == null
+            ? null
+            : List<String>.from(json["data"].map((x) => x)),
       );
 }

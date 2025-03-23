@@ -14,7 +14,7 @@ class MoreInfoPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final data = PrefsFunctions.getLocalStorageData(
       fromJson: RequestInfoModel.fromJson,
-      key: PrefsKeys.requestsInfo,
+      key: PrefsKeys.requestsInfoKey,
     );
     int index = mainController.moreDeveloperInfoIndex;
     return SafeArea(

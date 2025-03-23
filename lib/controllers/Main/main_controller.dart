@@ -448,6 +448,18 @@ class MainController extends GetxController {
     selectedCountryEnItem = countriesEnList[index];
     selectedCountryArItem = countriesArList[index];
 
+    await PrefsFunctions.setCountryEnLocal(countryEn: selectedCountryEnItem);
+    await PrefsFunctions.setCountryArLocal(countryAr: selectedCountryArItem);
+
+    await PrefsFunctions.setProvinceEnLocal(provinceEn: '');
+    await PrefsFunctions.setProvinceArLocal(provinceAr: '');
+
+    await PrefsFunctions.setCitiesEnLocal(citiesEn: '');
+    await PrefsFunctions.setCitiesArLocal(citiesAr: '');
+
+    await PrefsFunctions.setTownsEnLocal(townsEn: '');
+    await PrefsFunctions.setTownsArLocal(townsAr: '');
+
     selectedProvinceEnItem = '';
     selectedProvinceArItem = '';
     provinceEnList = [''];
@@ -509,7 +521,14 @@ class MainController extends GetxController {
               )
               .toList();
           countriesEnList.insert(0, '');
-          selectedCountryEnItem = countriesEnList[0];
+
+          if (PrefsFunctions.getCountryEnLocal() != null &&
+              countriesEnList.contains(PrefsFunctions.getCountryEnLocal())) {
+            selectedCountryEnItem =
+                PrefsFunctions.getCountryEnLocal() ?? countriesEnList[0];
+          } else {
+            selectedCountryEnItem = countriesEnList[0];
+          }
         } else {
           countriesArList = data.data
               .map(
@@ -517,7 +536,14 @@ class MainController extends GetxController {
               )
               .toList();
           countriesArList.insert(0, '');
-          selectedCountryArItem = countriesArList[0];
+
+          if (PrefsFunctions.getCountryArLocal() != null &&
+              countriesArList.contains(PrefsFunctions.getCountryArLocal())) {
+            selectedCountryArItem =
+                PrefsFunctions.getCountryArLocal() ?? countriesArList[0];
+          } else {
+            selectedCountryArItem = countriesArList[0];
+          }
         }
 
         isEn
@@ -571,6 +597,15 @@ class MainController extends GetxController {
   void onChangeProvince({required int index}) async {
     selectedProvinceEnItem = provinceEnList[index];
     selectedProvinceArItem = provinceArList[index];
+
+    await PrefsFunctions.setProvinceEnLocal(provinceEn: selectedProvinceEnItem);
+    await PrefsFunctions.setProvinceArLocal(provinceAr: selectedProvinceArItem);
+
+    await PrefsFunctions.setCitiesEnLocal(citiesEn: '');
+    await PrefsFunctions.setCitiesArLocal(citiesAr: '');
+
+    await PrefsFunctions.setTownsEnLocal(townsEn: '');
+    await PrefsFunctions.setTownsArLocal(townsAr: '');
 
     selectedCitiesEnItem = '';
     selectedCitiesArItem = '';
@@ -626,13 +661,26 @@ class MainController extends GetxController {
       },
       (data) async {
         if (isEn) {
-          provinceEnList = data.data;
+          provinceEnList = data.data!;
           provinceEnList.insert(0, '');
-          selectedProvinceEnItem = provinceEnList[0];
+          if (PrefsFunctions.getProvinceEnLocal() != null &&
+              provinceEnList.contains(PrefsFunctions.getProvinceEnLocal())) {
+            selectedProvinceEnItem =
+                PrefsFunctions.getProvinceEnLocal() ?? provinceEnList[0];
+          } else {
+            selectedProvinceEnItem = provinceEnList[0];
+          }
         } else {
-          provinceArList = data.data;
+          provinceArList = data.data!;
           provinceArList.insert(0, '');
-          selectedProvinceArItem = provinceArList[0];
+
+          if (PrefsFunctions.getProvinceArLocal() != null &&
+              provinceArList.contains(PrefsFunctions.getProvinceArLocal())) {
+            selectedProvinceArItem =
+                PrefsFunctions.getProvinceArLocal() ?? provinceArList[0];
+          } else {
+            selectedProvinceArItem = provinceArList[0];
+          }
         }
 
         isEn
@@ -687,6 +735,12 @@ class MainController extends GetxController {
     selectedCitiesEnItem = citiesEnList[index];
     selectedCitiesArItem = citiesArList[index];
 
+    await PrefsFunctions.setCitiesEnLocal(citiesEn: selectedCitiesEnItem);
+    await PrefsFunctions.setCitiesArLocal(citiesAr: selectedCitiesArItem);
+
+    await PrefsFunctions.setTownsEnLocal(townsEn: '');
+    await PrefsFunctions.setTownsArLocal(townsAr: '');
+
     selectedTownsEnItem = '';
     selectedTownsArItem = '';
     townsEnList = [''];
@@ -739,13 +793,27 @@ class MainController extends GetxController {
       },
       (data) async {
         if (isEn) {
-          citiesEnList = data.data;
+          citiesEnList = data.data!;
           citiesEnList.insert(0, '');
-          selectedCitiesEnItem = citiesEnList[0];
+
+          if (PrefsFunctions.getCitiesEnLocal() != null &&
+              citiesEnList.contains(PrefsFunctions.getCitiesEnLocal())) {
+            selectedCitiesEnItem =
+                PrefsFunctions.getCitiesEnLocal() ?? citiesEnList[0];
+          } else {
+            selectedCitiesEnItem = citiesEnList[0];
+          }
         } else {
-          citiesArList = data.data;
+          citiesArList = data.data!;
           citiesArList.insert(0, '');
-          selectedCitiesArItem = citiesArList[0];
+
+          if (PrefsFunctions.getCitiesArLocal() != null &&
+              citiesArList.contains(PrefsFunctions.getCitiesArLocal())) {
+            selectedCitiesArItem =
+                PrefsFunctions.getCitiesArLocal() ?? citiesArList[0];
+          } else {
+            selectedCitiesArItem = citiesArList[0];
+          }
         }
 
         isEn
@@ -800,6 +868,9 @@ class MainController extends GetxController {
     selectedTownsEnItem = townsEnList[index];
     selectedTownsArItem = townsArList[index];
 
+    await PrefsFunctions.setTownsEnLocal(townsEn: selectedTownsEnItem);
+    await PrefsFunctions.setTownsArLocal(townsAr: selectedTownsArItem);
+
     update([RenderingIds.addressListId]);
   }
 
@@ -832,13 +903,26 @@ class MainController extends GetxController {
       },
       (data) async {
         if (isEn) {
-          townsEnList = data.data;
+          townsEnList = data.data!;
           townsEnList.insert(0, '');
-          selectedTownsEnItem = townsEnList[0];
+          if (PrefsFunctions.getTownsEnLocal() != null &&
+              townsEnList.contains(PrefsFunctions.getTownsEnLocal())) {
+            selectedTownsEnItem =
+                PrefsFunctions.getTownsEnLocal() ?? townsEnList[0];
+          } else {
+            selectedTownsEnItem = townsEnList[0];
+          }
         } else {
-          townsArList = data.data;
+          townsArList = data.data!;
           townsArList.insert(0, '');
-          selectedTownsArItem = townsArList[0];
+
+          if (PrefsFunctions.getTownsArLocal() != null &&
+              townsArList.contains(PrefsFunctions.getTownsArLocal())) {
+            selectedTownsArItem =
+                PrefsFunctions.getTownsArLocal() ?? townsArList[0];
+          } else {
+            selectedTownsArItem = townsArList[0];
+          }
         }
 
         isEn ? hideGetTownsCircleIndicator() : hideGetTownsArCircleIndicator();
@@ -973,7 +1057,8 @@ class MainController extends GetxController {
   int moreDeveloperInfoIndex = 0;
 
   Future<void> removeAllRequestsInfo() async {
-    await PrefsFunctions.deleteAllLocalStorageData(key: PrefsKeys.requestsInfo);
+    await PrefsFunctions.deleteAllLocalStorageData(
+        key: PrefsKeys.requestsInfoKey);
     update();
   }
 
@@ -981,7 +1066,7 @@ class MainController extends GetxController {
     await PrefsFunctions.deleteLocalStorageData(
       index: index,
       fromJson: RequestInfoModel.fromJson,
-      key: PrefsKeys.requestsInfo,
+      key: PrefsKeys.requestsInfoKey,
     );
     update();
   }

@@ -46,7 +46,7 @@ class InfoForDeveloperPage extends StatelessWidget {
           builder: (_) {
             final data = PrefsFunctions.getLocalStorageData(
               fromJson: RequestInfoModel.fromJson,
-              key: PrefsKeys.requestsInfo,
+              key: PrefsKeys.requestsInfoKey,
             );
             return data.isEmpty
                 ? const Center(

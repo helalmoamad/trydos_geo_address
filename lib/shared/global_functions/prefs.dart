@@ -14,13 +14,94 @@ class PrefsFunctions {
   }
 
   static Future<void> setLanLocal({required String lanLocal}) async {
-    await prefs.setString(PrefsKeys.lang, lanLocal);
+    await prefs.setString(PrefsKeys.langKey, lanLocal);
   }
 
   static String getLanLocal() {
-    String lanLocal = prefs.getString(PrefsKeys.lang) ?? SettingsConstants.ara;
+    String lanLocal =
+        prefs.getString(PrefsKeys.langKey) ?? SettingsConstants.ara;
 
     return lanLocal;
+  }
+
+  static Future<void> setCountryEnLocal({required String countryEn}) async {
+    await prefs.setString(PrefsKeys.countryEnKey, countryEn);
+  }
+
+  static String? getCountryEnLocal() {
+    String? countryEn = prefs.getString(PrefsKeys.countryEnKey);
+
+    return countryEn;
+  }
+
+  static Future<void> setCountryArLocal({required String countryAr}) async {
+    await prefs.setString(PrefsKeys.countryArKey, countryAr);
+  }
+
+  static String? getCountryArLocal() {
+    String? countryAr = prefs.getString(PrefsKeys.countryArKey);
+
+    return countryAr;
+  }
+
+  static Future<void> setProvinceEnLocal({required String provinceEn}) async {
+    await prefs.setString(PrefsKeys.provinceEnKey, provinceEn);
+  }
+
+  static String? getProvinceEnLocal() {
+    String? provinceEn = prefs.getString(PrefsKeys.provinceEnKey);
+
+    return provinceEn;
+  }
+
+  static Future<void> setProvinceArLocal({required String provinceAr}) async {
+    await prefs.setString(PrefsKeys.provinceArKey, provinceAr);
+  }
+
+  static String? getProvinceArLocal() {
+    String? provinceAr = prefs.getString(PrefsKeys.provinceArKey);
+
+    return provinceAr;
+  }
+
+  static Future<void> setCitiesEnLocal({required String citiesEn}) async {
+    await prefs.setString(PrefsKeys.citiesEnKey, citiesEn);
+  }
+
+  static String? getCitiesEnLocal() {
+    String? citiesEn = prefs.getString(PrefsKeys.citiesEnKey);
+
+    return citiesEn;
+  }
+
+  static Future<void> setCitiesArLocal({required String citiesAr}) async {
+    await prefs.setString(PrefsKeys.citiesArKey, citiesAr);
+  }
+
+  static String? getCitiesArLocal() {
+    String? citiesAr = prefs.getString(PrefsKeys.citiesArKey);
+
+    return citiesAr;
+  }
+
+  static Future<void> setTownsEnLocal({required String townsEn}) async {
+    await prefs.setString(PrefsKeys.townsEnKey, townsEn);
+  }
+
+  static String? getTownsEnLocal() {
+    String? townsEn = prefs.getString(PrefsKeys.townsEnKey);
+
+    return townsEn;
+  }
+
+  static Future<void> setTownsArLocal({required String townsAr}) async {
+    await prefs.setString(PrefsKeys.townsArKey, townsAr);
+  }
+
+  static String? getTownsArLocal() {
+    String? townsAr = prefs.getString(PrefsKeys.townsArKey);
+
+    return townsAr;
   }
 
   static Future<void> setLocalStorageData<T extends JsonSerializable>({
