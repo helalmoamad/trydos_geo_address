@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'package:dartz/dartz.dart';
+import 'package:geo_address_app/models/get_address_by_text_model.dart';
+import 'package:geo_address_app/models/update_address_model.dart';
 import '../models/address_list_model.dart';
 import '../models/address_model.dart';
 import '../models/country_model.dart';
@@ -46,6 +48,37 @@ class GeoAddressRepository {
       request: () => geoAddressApiService.getCountriesList(
         isEn: isEn,
       ),
+    );
+  }
+
+  Future<Either<Failure, UpdateAddressModel>> updateAddressWithCoordinates({
+    required bool isEn,
+    required List<UpdateAddressBody> updateAddressBody,
+  }) async {
+    return RepoNetworkRequest.makeNetworkRequest<UpdateAddressModel>(
+        networkInfo: networkInfo,
+        request: () => geoAddressApiService.updateAddressWithCoordinates(
+            updateAddressBody: updateAddressBody));
+  }
+
+  Future<Either<Failure, UpdateAddressModel>> deleteAddressbyCoordinates({
+    required bool isEn,
+    required List<UpdateCoordinates> deleteAddressBody,
+  }) async {
+    return RepoNetworkRequest.makeNetworkRequest<UpdateAddressModel>(
+        networkInfo: networkInfo,
+        request: () => geoAddressApiService.deleteAddressbyCoordinates(
+            deleteAddressBody: deleteAddressBody));
+  }
+
+  Future<Either<Failure, GetAddressByTextModel>> getAddressByText({
+    required bool isEn,
+    required String query,
+  }) async {
+    return RepoNetworkRequest.makeNetworkRequest<GetAddressByTextModel>(
+      networkInfo: networkInfo,
+      isClientCloseFailure: true,
+      request: () => geoAddressApiService.getAddressByText(query: query),
     );
   }
 

@@ -8,6 +8,7 @@ class RepoNetworkRequest {
   static Future<Either<Failure, T>> makeNetworkRequest<T>({
     required Future<T> Function() request,
     required NetworkInfo networkInfo,
+    bool isClientCloseFailure = false,
   }) async {
     if (await networkInfo.isConnected) {
       try {
@@ -17,6 +18,7 @@ class RepoNetworkRequest {
         return await RequestErrorHandling.handle(
           exception: e,
           networkInfo: networkInfo,
+          isClientCloseFailure: isClientCloseFailure,
         );
       }
     } else {

@@ -69,9 +69,7 @@ class CustomDrawer extends StatelessWidget {
               title: 'Map'.tr,
               onTap: () {
                 mainController.isMultiCoordinates = false;
-                Get.offNamed(
-                  Routes.mapPage,
-                );
+                Get.offNamed(Routes.mapPage);
               },
             ),
             DrawerItem(
@@ -79,6 +77,15 @@ class CustomDrawer extends StatelessWidget {
               title: 'Language'.tr,
               onTap: () {
                 _showLangModal(mainController: mainController);
+              },
+            ),
+            DrawerItem(
+              icon: Icons.edit,
+              title: 'Edit Address'.tr,
+              onTap: () {
+                Get.toNamed(
+                  Routes.searchForEditAddressPage,
+                );
               },
             ),
           ],

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:dartz/dartz.dart';
 import 'package:flutter/material.dart';
+import 'package:http/http.dart';
 import '../constants/failure_messages.dart';
 import '../errors/exceptions.dart';
 import '../errors/failures.dart';
@@ -26,24 +27,22 @@ class RequestErrorHandling {
           message: exception.toString(),
         ),
       );
-    }
-    //  else if (exception is ClientException) {
-    //   debugPrint('//// ClientException ///// \n $exception');
-    //   if (await networkInfo.isConnected) {
-    //     return isClientCloseFailure
-    //         ? left(
-    //             ClientCloseFailure(message: ''),
-    //           )
-    //         : left(
-    //             UnExpectedFailure(
-    //                 message: AppFailureMessages.unExpectedFailureMessage),
-    //           );
-    //   } else {
-    //     return left(
-    //         OfflineFailure(message: AppFailureMessages.offlineFailureMessage));
-    //   }
-    // }
-    else if (exception is TimeoutException) {
+    } else if (exception is ClientException) {
+      debugPrint('//// ClientException ///// \n $exception');
+      if (await networkInfo.isConnected) {
+        return isClientCloseFailure
+            ? left(
+                ClientCloseFailure(message: ''),
+              )
+            : left(
+                UnExpectedFailure(
+                    message: AppFailureMessages.unExpectedFailureMessage),
+              );
+      } else {
+        return left(
+            OfflineFailure(message: AppFailureMessages.offlineFailureMessage));
+      }
+    } else if (exception is TimeoutException) {
       debugPrint('//// TimeoutException ///// \n $exception');
       return left(
         OfflineFailure(message: AppFailureMessages.offlineFailureMessage),
