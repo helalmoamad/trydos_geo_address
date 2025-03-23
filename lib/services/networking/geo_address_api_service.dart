@@ -1,3 +1,5 @@
+import 'package:geo_address_app/models/get_address_by_text_model.dart';
+import 'package:geo_address_app/models/update_address_model.dart';
 import '../../controllers/Client/client_service.dart';
 import '../../controllers/Client/timer_service.dart';
 import '../../models/address_list_model.dart';
@@ -7,6 +9,17 @@ import '../../models/store_geo_address.dart';
 import 'api_config/api_methods.dart';
 
 abstract class GeoAddressApiService {
+  Future<GetAddressByTextModel> getAddressByText({
+    required String query,
+  });
+
+  Future<UpdateAddressModel> updateAddressWithCoordinates({
+    required List<UpdateAddressBody> updateAddressBody,
+  });
+
+  Future<UpdateAddressModel> deleteAddressbyCoordinates({
+    required List<UpdateCoordinates> deleteAddressBody,
+  });
   Future<StoreGeoResponseModel> postStoreCoordinates({
     required StoreGeoModel address,
   });
@@ -83,6 +96,66 @@ class GeoAddressApiServiceImpWithHttp implements GeoAddressApiService {
         "longitude": coordinates.lon,
       },
       fromJson: AddressModel.fromJson,
+    );
+
+    return response;
+  }
+
+  @override
+  Future<GetAddressByTextModel> getAddressByText({
+    required String query,
+  }) async {
+    clientController.closeClient();
+    clientController.reOpenClient();
+
+    final response = await ApiMethods.postRequest<GetAddressByTextModel>(
+      urlPath: 'addresses/get-address-by-text',
+      token: '',
+      client: clientController.globalClient,
+      timerService: timerService,
+      isGlobalTimer: true,
+      isEnAndAr: true,
+      body: {"query": query},
+      fromJson: GetAddressByTextModel.fromJson,
+    );
+
+    return response;
+  }
+
+  @override
+  Future<UpdateAddressModel> updateAddressWithCoordinates({
+    required List<UpdateAddressBody> updateAddressBody,
+  }) async {
+    clientController.reOpenClient();
+    final response = await ApiMethods.postRequest<UpdateAddressModel>(
+      urlPath: 'addresses/update-address-with-coordinates',
+      token: '',
+      client: clientController.globalClient,
+      timerService: timerService,
+      isGlobalTimer: true,
+      isEnAndAr: true,
+      body: {"data": updateAddressBody.map((e) => e.toJson()).toList()},
+      fromJson: UpdateAddressModel.fromJson,
+    );
+
+    return response;
+  }
+
+  @override
+  Future<UpdateAddressModel> deleteAddressbyCoordinates({
+    required List<UpdateCoordinates> deleteAddressBody,
+  }) async {
+    clientController.reOpenClient();
+
+    final response = await ApiMethods.postRequest<UpdateAddressModel>(
+      urlPath: 'addresses/delete-by-coordinates',
+      token: '',
+      client: clientController.globalClient,
+      timerService: timerService,
+      isGlobalTimer: true,
+      isEnAndAr: true,
+      body: {"coordinates": deleteAddressBody.map((e) => e.toJson()).toList()},
+      fromJson: UpdateAddressModel.fromJson,
     );
 
     return response;

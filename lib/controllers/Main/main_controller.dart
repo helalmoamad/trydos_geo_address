@@ -1,6 +1,11 @@
 import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
+import 'package:geo_address_app/models/get_address_by_text_model.dart';
+import 'package:geo_address_app/models/update_address_model.dart';
+import 'package:geo_address_app/providers/Address_list_providers/delete_address_by_coordinate_provider.dart';
+import 'package:geo_address_app/providers/Address_list_providers/get_address_by_text_provider.dart';
+import 'package:geo_address_app/providers/Address_list_providers/update_address_with_coordinate.dart';
 import 'package:geo_address_app/routes/routes.dart';
 import 'package:geo_address_app/shared/constants/color_constants.dart';
 import 'package:geo_address_app/shared/global_functions/global_functions.dart';
@@ -51,6 +56,15 @@ class MainController extends GetxController {
 
   late GetTownsListProvider getTownsListProvider =
       Get.find<GetTownsListProvider>();
+
+  late UpdateAddressWithCoordinateProvider updateAddressWithCoordinateProvider =
+      Get.find<UpdateAddressWithCoordinateProvider>();
+
+  late GetAddressByTextProvider getAddressByTextProvider =
+      Get.find<GetAddressByTextProvider>();
+
+  late DeleteAddressByCoordinateProvider deleteAddressByCoordinateProvider =
+      Get.find<DeleteAddressByCoordinateProvider>();
 
   Position? coordinatesData;
   List<Position> multiCoordinatesData = [];
@@ -756,8 +770,130 @@ class MainController extends GetxController {
     );
   }
 
+  bool isSearchAddressCircleShown = false;
+  List<SearchAddressResult>? searchAddressResult;
+  void showSearchAddressCircleIndicator() {
+    if (isSearchAddressCircleShown == false) {
+      isSearchAddressCircleShown = true;
+      update([RenderingIds.searchAddressId]);
+    }
+  }
+
+  void hideSearchAddressCircleIndicator() {
+    if (isSearchAddressCircleShown == true) {
+      isSearchAddressCircleShown = false;
+      update([RenderingIds.searchAddressId]);
+    }
+  }
+
+  void resetSearchAddressResult() {
+    if (isSearchAddressCircleShown == true) {
+      searchAddressResult = [];
+      isSearchAddressCircleShown = false;
+      update([RenderingIds.searchAddressId]);
+    }
+  }
+
+  Future<void> getAddressByText({
+    required bool isEn,
+    required String query,
+  }) async {
+    showSearchAddressCircleIndicator();
+
+    ////////////////////////////////////////
+    final failureOrData =
+        await getAddressByTextProvider.call(isEn: isEn, query: query);
+
+    failureOrData.fold(
+      (failure) {
+        HandlingErrors.networkErrorrHandling(
+          failure: failure,
+          hideCircleIndicator: hideSearchAddressCircleIndicator,
+          showServerErrorPage: () {},
+          isShowMessage: true,
+          isShowNoConnectionMessage: true,
+        );
+      },
+      (data) async {
+        searchAddressResult = data.results ?? [];
+
+        hideSearchAddressCircleIndicator();
+        /////////////////
+      },
+    );
+  }
+
   ///////////////////////////////////////
 
+  Future<void> updateAddressWithCoordinate(
+      {required bool isEn,
+      required List<UpdateAddressBody> updateAddressBody}) async {
+    showSaveAddressCircleIndicator();
+
+    ////////////////////////////////////////
+    final failureOrData = await updateAddressWithCoordinateProvider.call(
+        isEn: isEn, updateAddressBody: updateAddressBody);
+
+    failureOrData.fold(
+      (failure) {
+        HandlingErrors.networkErrorrHandling(
+          failure: failure,
+          hideCircleIndicator: hideSaveAddressCircleIndicator,
+          showServerErrorPage: () {},
+          isShowMessage: true,
+          isShowNoConnectionMessage: true,
+        );
+      },
+      (data) async {
+        SnackBarWidgets.showSuccessSnackBar(
+          title: 'Address saved successfully!'.tr,
+          message: '',
+        );
+
+        hideSaveAddressCircleIndicator();
+        Get.offNamedUntil(
+          Routes.homePage,
+          (route) => false,
+        );
+      },
+    );
+  }
+
+///////////////////////////////////////
+
+  Future<void> deleteAddressWithCoordinate(
+      {required bool isEn,
+      required int index,
+      required List<UpdateCoordinates> deleteAddressBody}) async {
+    showSearchAddressCircleIndicator();
+
+    ////////////////////////////////////////
+    final failureOrData = await deleteAddressByCoordinateProvider.call(
+        isEn: isEn, deleteAddressBody: deleteAddressBody);
+
+    failureOrData.fold(
+      (failure) {
+        HandlingErrors.networkErrorrHandling(
+          failure: failure,
+          hideCircleIndicator: hideSearchAddressCircleIndicator,
+          showServerErrorPage: () {},
+          isShowMessage: true,
+          isShowNoConnectionMessage: true,
+        );
+      },
+      (data) async {
+        searchAddressResult?.removeAt(index);
+        SnackBarWidgets.showSuccessSnackBar(
+          title: 'Address deleted successfully!',
+          message: '',
+        );
+
+        hideSearchAddressCircleIndicator();
+      },
+    );
+  }
+
+/////////////////////////////////////////////////
   bool isGetTownsEnListCircleShown = false;
   bool isGetTownsArListCircleShown = false;
 
@@ -851,6 +987,7 @@ class MainController extends GetxController {
   // for map
   GoogleMapController? mapController;
   Set<Marker> markers = {};
+  Set<Marker> oldMarkerToUpdateAddress = {};
   Set<Polyline> polylines = {};
   int markerNewId = 0;
   String polylineNewId = 'polyline0';
@@ -860,9 +997,17 @@ class MainController extends GetxController {
     markers = {};
     polylines = {};
     markerNewId = 0;
+    oldMarkerToUpdateAddress = {};
     seletedMarkerId = null;
 
     update([RenderingIds.moveMapMarkerId]);
+  }
+
+  void saveOldMarkerToUpdateAddress() {
+    oldMarkerToUpdateAddress = {};
+    for (var element in markers) {
+      oldMarkerToUpdateAddress.add(element);
+    }
   }
 
   void addNewMarker({

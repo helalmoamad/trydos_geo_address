@@ -107,17 +107,17 @@ class ApiMethods {
     }
   }
 
-  static Future<T> postRequest<T>({
-    required String urlPath,
-    required String? token,
-    required Client client,
-    required TimerService timerService,
-    required bool isGlobalTimer,
-    required Map<String, dynamic> body,
-    T Function(Map<String, dynamic>)? fromJson,
-    bool isLan = false,
-    bool isEn = false,
-  }) async {
+  static Future<T> postRequest<T>(
+      {required String urlPath,
+      required String? token,
+      required Client client,
+      required TimerService timerService,
+      required bool isGlobalTimer,
+      required Map<String, dynamic> body,
+      T Function(Map<String, dynamic>)? fromJson,
+      bool isLan = false,
+      bool isEn = false,
+      bool isEnAndAr = false}) async {
     final uri = Uri.parse('${ApiConstants.baseUrl}/api/$urlPath');
 
     String lang = '';
@@ -137,7 +137,9 @@ class ApiMethods {
         lang = 'en';
       }
     }
-
+    if (isEnAndAr) {
+      lang = "All";
+    }
     final Completer<Response> completer = Completer<Response>();
 
     Map<String, String>? headers = {
@@ -146,6 +148,7 @@ class ApiMethods {
       'Authorization': 'Bearer $token',
       'lang': lang,
       'Connection': 'keep-alive',
+      'country': 'sy'
     };
     if (token == null) {
       headers.remove('Authorization');
@@ -171,6 +174,7 @@ class ApiMethods {
           'Authorization': 'Bearer $token',
           'lang': lang,
           'Connection': 'keep-alive',
+          'country': 'sy'
         },
       );
 

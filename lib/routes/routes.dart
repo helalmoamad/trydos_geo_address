@@ -1,5 +1,8 @@
 import 'package:geo_address_app/controllers/Main/main_binding.dart';
+import 'package:geo_address_app/views/EditAddress/edit_address_page.dart';
+import 'package:geo_address_app/views/EditAddress/search_for_edit_address_page.dart';
 import 'package:geo_address_app/views/Map/map_Page.dart';
+import 'package:geo_address_app/views/Map/map_page_For_Edit_address.dart';
 import 'package:get/get.dart';
 import '../views/AddAddress/add_address_page.dart';
 import '../views/DeveloperInfo/info_for_developer/info_for_developer_page.dart';
@@ -12,6 +15,9 @@ class Routes {
   static const addAddressPage = '/add_address_page';
   static const infoForDeveloper = '/infoForDeveloper';
   static const moreInfoPage = '/moreInfoPage';
+  static const mapPageForEditAddress = '/map_page_for_edit_address';
+  static const editAddressPage = '/edit_address_page';
+  static const searchForEditAddressPage = '/search_for_edit_address_page';
 }
 
 class AppRoutes {
@@ -28,6 +34,7 @@ class AppRoutes {
       page: () => const MapPage(),
       transition: Transition.cupertino,
     ),
+
     //////////////
     GetPage(
       name: Routes.addAddressPage,
@@ -45,6 +52,23 @@ class AppRoutes {
     GetPage(
       name: Routes.moreInfoPage,
       page: () => MoreInfoPage(),
+      transition: Transition.cupertino,
+    ),
+
+    GetPage(
+      name: Routes.searchForEditAddressPage,
+      page: () => const SearchForEditAddressPage(),
+      transition: Transition.cupertino,
+    ),
+
+    GetPage(
+      name: Routes.editAddressPage,
+      page: () => const EditAddressPage(),
+      transition: Transition.cupertino,
+    ),
+    GetPage(
+      name: Routes.mapPageForEditAddress,
+      page: () => const MapPageForEditAddress(),
       transition: Transition.cupertino,
     ),
   ];
