@@ -156,11 +156,23 @@ class _SearchForEditAddressPageState extends State<SearchForEditAddressPage> {
                             actions: [
                               MaterialButton(
                                 onPressed: () {
-                                  mainController.deleteAddressWithCoordinate(
-                                      isEn: false,
-                                      index: index,
-                                      deleteAddressBody: deleteAddressBody);
-                                  Navigator.of(context).pop();
+                                  Get.back();
+                                  String query =
+                                      '${mainController.searchAddressResult?[index].townAr ?? ""} ${mainController.searchAddressResult?[index].street ?? ""} ${mainController.searchAddressResult?[index].building ?? ""}';
+                                  Future.delayed(
+                                    const Duration(milliseconds: 600),
+                                    () async {
+                                      await mainController.getAddressByText(
+                                          isEn: false, query: query);
+
+                                      mainController
+                                          .deleteAddressWithCoordinate(
+                                              isEn: false,
+                                              index: 0,
+                                              deleteAddressBody:
+                                                  deleteAddressBody);
+                                    },
+                                  );
                                 },
                                 child: Text("Delete".tr),
                               ),
@@ -169,7 +181,7 @@ class _SearchForEditAddressPageState extends State<SearchForEditAddressPage> {
                               ),
                               MaterialButton(
                                 onPressed: () {
-                                  Navigator.of(context).pop();
+                                  Get.back();
                                 },
                                 child: Text("Close".tr),
                               )
