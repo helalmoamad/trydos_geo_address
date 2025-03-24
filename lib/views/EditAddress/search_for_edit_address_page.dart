@@ -176,7 +176,7 @@ class _SearchForEditAddressPageState extends State<SearchForEditAddressPage> {
                             ]),
                       );
                     },
-                    onTap: () {
+                    onTap: () async {
                       mainController.mapCurrentLat = mainController
                               .searchAddressResult?[index]
                               .coordinates?[0]
@@ -188,7 +188,12 @@ class _SearchForEditAddressPageState extends State<SearchForEditAddressPage> {
                               .lon ??
                           0;
                       mainController.resetMapVars();
-                      mainController.searchAddressResult?[index].coordinates
+                      String query =
+                          '${mainController.searchAddressResult?[index].townAr ?? ""} ${mainController.searchAddressResult?[index].street ?? ""} ${mainController.searchAddressResult?[index].building ?? ""}';
+                      await mainController.getAddressByText(
+                          isEn: false, query: query);
+
+                      mainController.searchAddressResult?[0].coordinates
                           ?.forEach(
                         (element) {
                           mainController.addNewMarker(
@@ -200,8 +205,7 @@ class _SearchForEditAddressPageState extends State<SearchForEditAddressPage> {
                       mainController.saveOldMarkerToUpdateAddress();
 
                       Get.toNamed(Routes.mapPageForEditAddress,
-                          arguments:
-                              mainController.searchAddressResult?[index]);
+                          arguments: mainController.searchAddressResult?[0]);
                     },
                     child: ListView(
                       padding: const EdgeInsets.only(top: 5),
