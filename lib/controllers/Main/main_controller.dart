@@ -190,6 +190,36 @@ class MainController extends GetxController {
     }
   }
 
+  Future<void> getLastCoordinates(
+      {required List<String> lastCoordinate}) async {
+    if (lastCoordinate.isEmpty) {
+      return;
+    }
+
+    mapCurrentLat = double.tryParse(lastCoordinate[0].toString()) ?? 0;
+    mapCurrentLong = double.tryParse(lastCoordinate[1].toString()) ?? 0;
+    /////////////////////////////////////////////////
+    LatLng positionVar = LatLng(
+      mapCurrentLat,
+      mapCurrentLong,
+    );
+    addNewMarker(
+      position: positionVar,
+    );
+
+    /////////////
+    polylines.add(
+      Polyline(
+        polylineId: PolylineId(polylineNewId),
+        points: [positionVar],
+        color: AppColors.primaryDark,
+        width: 4,
+      ),
+    );
+
+    ////////////
+  }
+
   Future<void> getCurrentCoordinates({
     bool isForMap = false,
   }) async {
@@ -854,6 +884,22 @@ class MainController extends GetxController {
     }
   }
 
+  bool isSearchWithPaginationAddressCircleShown = false;
+
+  void showSearchWithPaginationAddressCircleIndicator() {
+    if (isSearchWithPaginationAddressCircleShown == false) {
+      isSearchWithPaginationAddressCircleShown = true;
+      update([RenderingIds.searchAddressId]);
+    }
+  }
+
+  void hideSearchWithPaginationAddressCircleIndicator() {
+    if (isSearchWithPaginationAddressCircleShown == true) {
+      isSearchWithPaginationAddressCircleShown = false;
+      update([RenderingIds.searchAddressId]);
+    }
+  }
+
   void resetSearchAddressResult() {
     if (isSearchAddressCircleShown == true) {
       searchAddressResult = [];
@@ -862,15 +908,28 @@ class MainController extends GetxController {
     }
   }
 
+  List<String>? offset;
+  bool hasFinishedPagination = false;
   Future<void> getAddressByText({
     required bool isEn,
     required String query,
+    required bool forPagination,
   }) async {
-    showSearchAddressCircleIndicator();
+    if (!forPagination) {
+      hasFinishedPagination = false;
+    }
+    if (forPagination && hasFinishedPagination) {
+      return;
+    }
 
+    if (forPagination) {
+      showSearchWithPaginationAddressCircleIndicator();
+    } else {
+      showSearchAddressCircleIndicator();
+    }
     ////////////////////////////////////////
-    final failureOrData =
-        await getAddressByTextProvider.call(isEn: isEn, query: query);
+    final failureOrData = await getAddressByTextProvider.call(
+        isEn: isEn, query: query, offset: !forPagination ? [] : offset);
 
     failureOrData.fold(
       (failure) {
@@ -883,9 +942,20 @@ class MainController extends GetxController {
         );
       },
       (data) async {
-        searchAddressResult = data.results ?? [];
+        print(data.results);
+        if (forPagination && ((data.results?.length ?? 0) < 10)) {
+          hasFinishedPagination = true;
+        }
+        offset = data.offset;
+        searchAddressResult = forPagination
+            ? [...searchAddressResult ?? [], ...(data.results ?? [])]
+            : data.results ?? [];
+        if (forPagination) {
+          hideSearchWithPaginationAddressCircleIndicator();
+        } else {
+          hideSearchAddressCircleIndicator();
+        }
 
-        hideSearchAddressCircleIndicator();
         /////////////////
       },
     );
@@ -1101,6 +1171,10 @@ class MainController extends GetxController {
   }) {
     final String markerId = id ?? 'marker${markerNewId++}';
     debugPrint('markerId : $markerId');
+    mapCurrentLat = position.latitude;
+    mapCurrentLong = position.longitude;
+    PrefsFunctions.setLastCoordinate(
+        coordinates: [mapCurrentLat.toString(), mapCurrentLong.toString()]);
     markers.add(
       Marker(
         markerId: MarkerId(markerId),

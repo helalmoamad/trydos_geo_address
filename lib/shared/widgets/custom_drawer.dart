@@ -69,7 +69,7 @@ class CustomDrawer extends StatelessWidget {
               title: 'Map'.tr,
               onTap: () {
                 mainController.isMultiCoordinates = false;
-                Get.offNamed(Routes.mapPage);
+                Get.toNamed(Routes.mapPage);
               },
             ),
             DrawerItem(

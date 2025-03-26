@@ -26,12 +26,21 @@ class _SearchForEditAddressPageState extends State<SearchForEditAddressPage> {
   final TimerService timerService = Get.find<TimerService>();
 
   final GlobalKey<FormState> formKey = GlobalKey();
-
+  final ScrollController scrollController = ScrollController();
   final TextEditingController searchController = TextEditingController();
 
   @override
   void initState() {
     mainController.searchAddressResult = [];
+    scrollController.addListener(() {
+      if (scrollController.offset >=
+              (scrollController.position.maxScrollExtent * 0.6) &&
+          mainController.isSearchAddressCircleShown == false &&
+          mainController.isSearchWithPaginationAddressCircleShown == false) {
+        mainController.getAddressByText(
+            isEn: false, query: searchController.text, forPagination: true);
+      }
+    });
     super.initState();
     ////////////////////////
   }
@@ -108,7 +117,8 @@ class _SearchForEditAddressPageState extends State<SearchForEditAddressPage> {
               httpClientController.closeSecondaryClient();
               timerService.stopTimer(isGlobalTimer: false);
               /////////////////////////////////////////////////////
-              mainController.getAddressByText(isEn: false, query: value);
+              mainController.getAddressByText(
+                  isEn: false, query: value, forPagination: false);
             } else {
               mainController.resetSearchAddressResult();
             }
@@ -129,168 +139,202 @@ class _SearchForEditAddressPageState extends State<SearchForEditAddressPage> {
     return SizedBox(
       height: ScreenSizeUtils.getHeightInPercent(context, 40),
       width: ScreenSizeUtils.getWidthInPercent(context, 95),
-      child: ListView.separated(
-          itemBuilder: (context, index) => InkWell(
-              child: Container(
-                  alignment: Alignment.center,
-                  padding: const EdgeInsets.all(10),
-                  decoration: const BoxDecoration(
-                      color: Color.fromARGB(255, 233, 228, 228),
-                      borderRadius: BorderRadius.all(Radius.circular(15))),
-                  height: 50,
-                  child: InkWell(
-                    onLongPress: () {
-                      List<UpdateCoordinates> deleteAddressBody = [];
-                      for (var element in mainController
-                              .searchAddressResult?[index].coordinates ??
-                          []) {
-                        deleteAddressBody.add(UpdateCoordinates(
-                            latitude: element.lat, longitude: element.lon));
-                      }
+      child: SafeArea(
+        child: Column(
+          children: [
+            SizedBox(
+              height: ScreenSizeUtils.getHeightInPercent(context, 35),
+              width: ScreenSizeUtils.getWidthInPercent(context, 95),
+              child: ListView.separated(
+                  controller: scrollController,
+                  itemBuilder: (context, index) => InkWell(
+                      child: Container(
+                          alignment: Alignment.center,
+                          padding: const EdgeInsets.all(10),
+                          decoration: const BoxDecoration(
+                              color: Color.fromARGB(255, 233, 228, 228),
+                              borderRadius:
+                                  BorderRadius.all(Radius.circular(15))),
+                          height: 60,
+                          child: InkWell(
+                            onLongPress: () {
+                              List<UpdateCoordinates> deleteAddressBody = [];
+                              for (var element in mainController
+                                      .searchAddressResult?[index]
+                                      .coordinates ??
+                                  []) {
+                                deleteAddressBody.add(UpdateCoordinates(
+                                    latitude: element.lat,
+                                    longitude: element.lon));
+                              }
 
-                      showDialog(
-                        context: context,
-                        builder: (context) => AlertDialog(
-                            actionsAlignment: MainAxisAlignment.spaceAround,
-                            title: Text("Do you Sure To Delete Address".tr),
-                            actions: [
-                              MaterialButton(
-                                onPressed: () {
-                                  Get.back();
-                                  String query =
-                                      '${mainController.searchAddressResult?[index].townAr ?? ""} ${mainController.searchAddressResult?[index].street ?? ""} ${mainController.searchAddressResult?[index].building ?? ""}';
-                                  Future.delayed(
-                                    const Duration(milliseconds: 600),
-                                    () async {
-                                      await mainController.getAddressByText(
-                                          isEn: false, query: query);
+                              showDialog(
+                                context: context,
+                                builder: (context) => AlertDialog(
+                                    actionsAlignment:
+                                        MainAxisAlignment.spaceAround,
+                                    title: Text(
+                                        "Do you Sure To Delete Address".tr),
+                                    actions: [
+                                      MaterialButton(
+                                        onPressed: () {
+                                          Get.back();
+                                          String query =
+                                              '${mainController.searchAddressResult?[index].townAr ?? ""} ${mainController.searchAddressResult?[index].street ?? ""} ${mainController.searchAddressResult?[index].building ?? ""}';
+                                          Future.delayed(
+                                            const Duration(milliseconds: 600),
+                                            () async {
+                                              await mainController
+                                                  .getAddressByText(
+                                                      isEn: false,
+                                                      query: query,
+                                                      forPagination: false);
 
-                                      mainController
-                                          .deleteAddressWithCoordinate(
-                                              isEn: false,
-                                              index: 0,
-                                              deleteAddressBody:
-                                                  deleteAddressBody);
-                                    },
-                                  );
+                                              mainController
+                                                  .deleteAddressWithCoordinate(
+                                                      isEn: false,
+                                                      index: 0,
+                                                      deleteAddressBody:
+                                                          deleteAddressBody);
+                                            },
+                                          );
+                                        },
+                                        child: Text("Delete".tr),
+                                      ),
+                                      const SizedBox(
+                                        width: 20,
+                                      ),
+                                      MaterialButton(
+                                        onPressed: () {
+                                          Get.back();
+                                        },
+                                        child: Text("Close".tr),
+                                      )
+                                    ]),
+                              );
+                            },
+                            onTap: () async {
+                              mainController.mapCurrentLat = mainController
+                                      .searchAddressResult?[index]
+                                      .coordinates?[0]
+                                      .lat ??
+                                  0;
+                              mainController.mapCurrentLong = mainController
+                                      .searchAddressResult?[index]
+                                      .coordinates?[0]
+                                      .lon ??
+                                  0;
+                              mainController.resetMapVars();
+                              String query =
+                                  '${mainController.searchAddressResult?[index].townAr ?? ""} ${mainController.searchAddressResult?[index].street ?? ""} ${mainController.searchAddressResult?[index].building ?? ""}';
+                              await mainController.getAddressByText(
+                                  isEn: false,
+                                  query: query,
+                                  forPagination: false);
+
+                              mainController.searchAddressResult?[0].coordinates
+                                  ?.forEach(
+                                (element) {
+                                  mainController.addNewMarker(
+                                      position: LatLng(
+                                          element.lat ?? 0, element.lon ?? 0),
+                                      isAddNewpolyline: true);
                                 },
-                                child: Text("Delete".tr),
-                              ),
-                              const SizedBox(
-                                width: 20,
-                              ),
-                              MaterialButton(
-                                onPressed: () {
-                                  Get.back();
-                                },
-                                child: Text("Close".tr),
-                              )
-                            ]),
-                      );
-                    },
-                    onTap: () async {
-                      mainController.mapCurrentLat = mainController
-                              .searchAddressResult?[index]
-                              .coordinates?[0]
-                              .lat ??
-                          0;
-                      mainController.mapCurrentLong = mainController
-                              .searchAddressResult?[index]
-                              .coordinates?[0]
-                              .lon ??
-                          0;
-                      mainController.resetMapVars();
-                      String query =
-                          '${mainController.searchAddressResult?[index].townAr ?? ""} ${mainController.searchAddressResult?[index].street ?? ""} ${mainController.searchAddressResult?[index].building ?? ""}';
-                      await mainController.getAddressByText(
-                          isEn: false, query: query);
+                              );
+                              mainController.saveOldMarkerToUpdateAddress();
 
-                      mainController.searchAddressResult?[0].coordinates
-                          ?.forEach(
-                        (element) {
-                          mainController.addNewMarker(
-                              position:
-                                  LatLng(element.lat ?? 0, element.lon ?? 0),
-                              isAddNewpolyline: true);
-                        },
-                      );
-                      mainController.saveOldMarkerToUpdateAddress();
-
-                      Get.toNamed(Routes.mapPageForEditAddress,
-                          arguments: mainController.searchAddressResult?[0]);
-                    },
-                    child: ListView(
-                      padding: const EdgeInsets.only(top: 5),
-                      scrollDirection: Axis.horizontal,
-                      children: [
-                        Text(
-                          mainController
-                                      .searchAddressResult?[index].countryAr ==
-                                  null
-                              ? ""
-                              : "${mainController.searchAddressResult?[index].countryAr},",
-                          style: const TextStyle(
-                            color: Colors.black,
-                            fontSize: 18,
-                          ),
-                        ),
-                        Text(
-                          mainController
-                                      .searchAddressResult?[index].provinceAr ==
-                                  null
-                              ? ""
-                              : "${mainController.searchAddressResult?[index].provinceAr},",
-                          style: const TextStyle(
-                            color: Colors.black,
-                            fontSize: 18,
-                          ),
-                        ),
-                        Text(
-                          mainController.searchAddressResult?[index].cityAr ==
-                                  null
-                              ? ""
-                              : "${mainController.searchAddressResult?[index].cityAr},",
-                          style: const TextStyle(
-                            color: Colors.black,
-                            fontSize: 18,
-                          ),
-                        ),
-                        Text(
-                          mainController.searchAddressResult?[index].townAr ==
-                                  null
-                              ? ""
-                              : "${mainController.searchAddressResult?[index].townAr},",
-                          style: const TextStyle(
-                            color: Colors.black,
-                            fontSize: 18,
-                          ),
-                        ),
-                        Text(
-                          mainController.searchAddressResult?[index].streetAr ==
-                                  null
-                              ? ""
-                              : "${mainController.searchAddressResult?[index].streetAr},",
-                          style: const TextStyle(
-                            color: Colors.black,
-                            fontSize: 18,
-                          ),
-                        ),
-                        Text(
-                          mainController
-                                      .searchAddressResult?[index].buildingAr ==
-                                  null
-                              ? ""
-                              : "${mainController.searchAddressResult?[index].buildingAr},",
-                          style: const TextStyle(
-                            color: Colors.black,
-                            fontSize: 18,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ))),
-          separatorBuilder: (context, index) => const SizedBox(height: 10),
-          itemCount: mainController.searchAddressResult?.length ?? 0),
+                              Get.toNamed(Routes.mapPageForEditAddress,
+                                  arguments:
+                                      mainController.searchAddressResult?[0]);
+                            },
+                            child: ListView(
+                              padding: const EdgeInsets.only(top: 5),
+                              scrollDirection: Axis.horizontal,
+                              children: [
+                                Text(
+                                  mainController.searchAddressResult?[index]
+                                              .countryAr ==
+                                          null
+                                      ? ""
+                                      : "${mainController.searchAddressResult?[index].countryAr},",
+                                  style: const TextStyle(
+                                    color: Colors.black,
+                                    fontSize: 18,
+                                  ),
+                                ),
+                                Text(
+                                  mainController.searchAddressResult?[index]
+                                              .provinceAr ==
+                                          null
+                                      ? ""
+                                      : "${mainController.searchAddressResult?[index].provinceAr},",
+                                  style: const TextStyle(
+                                    color: Colors.black,
+                                    fontSize: 18,
+                                  ),
+                                ),
+                                Text(
+                                  mainController.searchAddressResult?[index]
+                                              .cityAr ==
+                                          null
+                                      ? ""
+                                      : "${mainController.searchAddressResult?[index].cityAr},",
+                                  style: const TextStyle(
+                                    color: Colors.black,
+                                    fontSize: 18,
+                                  ),
+                                ),
+                                Text(
+                                  mainController.searchAddressResult?[index]
+                                              .townAr ==
+                                          null
+                                      ? ""
+                                      : "${mainController.searchAddressResult?[index].townAr},",
+                                  style: const TextStyle(
+                                    color: Colors.black,
+                                    fontSize: 18,
+                                  ),
+                                ),
+                                Text(
+                                  mainController.searchAddressResult?[index]
+                                              .streetAr ==
+                                          null
+                                      ? ""
+                                      : "${mainController.searchAddressResult?[index].streetAr},",
+                                  style: const TextStyle(
+                                    color: Colors.black,
+                                    fontSize: 18,
+                                  ),
+                                ),
+                                Text(
+                                  mainController.searchAddressResult?[index]
+                                              .buildingAr ==
+                                          null
+                                      ? ""
+                                      : "${mainController.searchAddressResult?[index].buildingAr},",
+                                  style: const TextStyle(
+                                    color: Colors.black,
+                                    fontSize: 18,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ))),
+                  separatorBuilder: (context, index) =>
+                      const SizedBox(height: 10),
+                  itemCount: mainController.searchAddressResult?.length ?? 0),
+            ),
+            Center(
+                child: SizedBox(
+              width: 40,
+              height: 40,
+              child: !mainController.isSearchWithPaginationAddressCircleShown
+                  ? const SizedBox.shrink()
+                  : const CircularProgressIndicator(),
+            ))
+          ],
+        ),
+      ),
     );
   }
 }

@@ -13,19 +13,23 @@ String getAddressByTextModelToJson(GetAddressByTextModel data) =>
 class GetAddressByTextModel {
   final String? status;
   final List<SearchAddressResult>? results;
+  final List<String>? offset;
 
   GetAddressByTextModel({
     this.status,
     this.results,
+    this.offset,
   });
 
   GetAddressByTextModel copyWith({
     String? status,
     List<SearchAddressResult>? results,
+    List<String>? offset,
   }) =>
       GetAddressByTextModel(
         status: status ?? this.status,
         results: results ?? this.results,
+        offset: offset ?? this.offset,
       );
 
   factory GetAddressByTextModel.fromJson(Map<String, dynamic> json) =>
@@ -35,6 +39,9 @@ class GetAddressByTextModel {
             ? []
             : List<SearchAddressResult>.from(
                 json["results"]!.map((x) => SearchAddressResult.fromJson(x))),
+        offset: json["offset"] == null
+            ? []
+            : List<String>.from(json["offset"]!.map((x) => x)),
       );
 
   Map<String, dynamic> toJson() => {
@@ -42,6 +49,8 @@ class GetAddressByTextModel {
         "results": results == null
             ? []
             : List<dynamic>.from(results!.map((x) => x.toJson())),
+        "offset":
+            offset == null ? [] : List<dynamic>.from(offset!.map((x) => x)),
       };
 }
 

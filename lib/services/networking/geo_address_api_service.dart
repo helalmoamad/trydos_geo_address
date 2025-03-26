@@ -11,6 +11,7 @@ import 'api_config/api_methods.dart';
 abstract class GeoAddressApiService {
   Future<GetAddressByTextModel> getAddressByText({
     required String query,
+    required List<String>? offset,
   });
 
   Future<UpdateAddressModel> updateAddressWithCoordinates({
@@ -103,6 +104,7 @@ class GeoAddressApiServiceImpWithHttp implements GeoAddressApiService {
 
   @override
   Future<GetAddressByTextModel> getAddressByText({
+    required List<String>? offset,
     required String query,
   }) async {
     clientController.reOpenSecondaryClient();
@@ -114,7 +116,7 @@ class GeoAddressApiServiceImpWithHttp implements GeoAddressApiService {
       timerService: timerService,
       isGlobalTimer: false,
       isEnAndAr: true,
-      body: {"query": query},
+      body: {"query": query, "offset": offset},
       fromJson: GetAddressByTextModel.fromJson,
     );
 

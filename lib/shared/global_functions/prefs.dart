@@ -171,4 +171,14 @@ class PrefsFunctions {
   }) async {
     await prefs.remove(key);
   }
+
+  static Future<void> setLastCoordinate(
+      {required List<String> coordinates}) async {
+    await prefs.setStringList(PrefsKeys.lastCoordinateKey, coordinates);
+  }
+
+  static List<String> getLastCoordinate() {
+    List<String>? data = prefs.getStringList(PrefsKeys.lastCoordinateKey);
+    return data ?? [];
+  }
 }

@@ -2,6 +2,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:geo_address_app/routes/routes.dart';
 import 'package:geo_address_app/shared/constants/rendering_ids.dart';
+import 'package:geo_address_app/shared/global_functions/prefs.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../controllers/Main/main_controller.dart';
@@ -23,9 +24,11 @@ class _MapPageState extends State<MapPage> {
 
   @override
   void initState() {
+    mainController.resetMapVars();
+    List<String> lastCoordinate = PrefsFunctions.getLastCoordinate();
+    mainController.getLastCoordinates(lastCoordinate: lastCoordinate);
     super.initState();
     ///////////////
-    getData();
   }
 
   void getData() async {
@@ -52,6 +55,38 @@ class _MapPageState extends State<MapPage> {
                           return buildMap();
                         },
                       ),
+                      Positioned(
+                          bottom: 170,
+                          right: 10,
+                          child: Container(
+                            color: Colors.white,
+                            width: 40,
+                            height: 40,
+                            child: InkWell(
+                              onTap: () {
+                                getData();
+                              },
+                              child: const Icon(Icons.my_location),
+                            ),
+                          )),
+                      Positioned(
+                          bottom: 120,
+                          right: 10,
+                          child: Container(
+                            color: Colors.white,
+                            width: 40,
+                            height: 40,
+                            child: InkWell(
+                              onTap: () {
+                                mainController.mapController?.animateCamera(
+                                    CameraUpdate.newLatLngZoom(
+                                        LatLng(mainController.mapCurrentLat,
+                                            mainController.mapCurrentLong),
+                                        16));
+                              },
+                              child: const Icon(Icons.location_on),
+                            ),
+                          )),
                       ///////////////
                       Align(
                         alignment: Alignment.bottomCenter,
@@ -370,6 +405,7 @@ class _MapPageState extends State<MapPage> {
         zoom: 12,
       ),
       zoomControlsEnabled: true,
+      zoomGesturesEnabled: true,
       markers: mainController.markers,
       polylines: mainController.polylines,
       onTap: (argument) {

@@ -74,11 +74,13 @@ class GeoAddressRepository {
   Future<Either<Failure, GetAddressByTextModel>> getAddressByText({
     required bool isEn,
     required String query,
+    required List<String>? offset,
   }) async {
     return RepoNetworkRequest.makeNetworkRequest<GetAddressByTextModel>(
       networkInfo: networkInfo,
       isClientCloseFailure: true,
-      request: () => geoAddressApiService.getAddressByText(query: query),
+      request: () =>
+          geoAddressApiService.getAddressByText(query: query, offset: offset),
     );
   }
 

@@ -11,9 +11,10 @@ class GetAddressByTextProvider {
 
   Future<Either<Failure, GetAddressByTextModel>> call({
     required String query,
+    required List<String>? offset,
     required bool isEn,
   }) async {
     return await getAddressByTextProvider.getAddressByText(
-        query: query, isEn: isEn);
+        offset: offset, query: query, isEn: isEn);
   }
 }

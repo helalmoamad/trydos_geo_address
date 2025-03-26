@@ -9,4 +9,5 @@ class PrefsKeys {
   static String citiesArKey = 'cities_ar_key';
   static String townsEnKey = 'towns_en_key';
   static String townsArKey = 'towns_ar_key';
+  static String lastCoordinateKey = 'last_coordinate_key';
 }

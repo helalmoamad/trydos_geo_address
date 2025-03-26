@@ -46,6 +46,24 @@ class _MapPageForEditAddressState extends State<MapPageForEditAddress> {
                           return buildMap();
                         },
                       ),
+                      Positioned(
+                          bottom: 120,
+                          right: 10,
+                          child: Container(
+                            color: Colors.white,
+                            width: 40,
+                            height: 40,
+                            child: InkWell(
+                              onTap: () {
+                                mainController.mapController?.animateCamera(
+                                    CameraUpdate.newLatLngZoom(
+                                        LatLng(mainController.mapCurrentLat,
+                                            mainController.mapCurrentLong),
+                                        16));
+                              },
+                              child: const Icon(Icons.location_on),
+                            ),
+                          )),
                       ///////////////
                       Align(
                         alignment: Alignment.bottomCenter,
