@@ -405,7 +405,6 @@ class _MapPageState extends State<MapPage> {
         zoom: 12,
       ),
       zoomControlsEnabled: true,
-      zoomGesturesEnabled: true,
       markers: mainController.markers,
       polylines: mainController.polylines,
       onTap: (argument) {

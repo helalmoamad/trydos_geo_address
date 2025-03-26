@@ -137,13 +137,13 @@ class _SearchForEditAddressPageState extends State<SearchForEditAddressPage> {
 
   Widget searchResults() {
     return SizedBox(
-      height: ScreenSizeUtils.getHeightInPercent(context, 40),
+      height: ScreenSizeUtils.getHeightInPercent(context, 60),
       width: ScreenSizeUtils.getWidthInPercent(context, 95),
-      child: SafeArea(
+      child: SingleChildScrollView(
         child: Column(
           children: [
             SizedBox(
-              height: ScreenSizeUtils.getHeightInPercent(context, 35),
+              height: ScreenSizeUtils.getHeightInPercent(context, 50),
               width: ScreenSizeUtils.getWidthInPercent(context, 95),
               child: ListView.separated(
                   controller: scrollController,
