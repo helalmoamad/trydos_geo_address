@@ -63,4 +63,5 @@ const Map<String, String> en = {
   'You should select marker': 'You should select marker',
   'Please enter English characters with upper case only':
       'Please enter English characters with upper case only',
+  'Is Deliverable': 'Is Deliverable',
 };

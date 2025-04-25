@@ -62,4 +62,5 @@ const Map<String, String> ar = {
   'You should select marker': 'يجب اختيار مؤشر',
   'Please enter English characters with upper case only':
       'يرجى إدخال أحرف انكليزية بحروف كبيرة',
+  'Is Deliverable': 'يمكن للتوصيل',
 };

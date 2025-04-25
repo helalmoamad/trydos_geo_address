@@ -12,6 +12,7 @@ class StoreGeoModel {
   final String townAr;
   final String streetAr;
   final String buildingAr;
+  final bool isDeliverable;
   final List<CoordinateModel> coordinates;
 
   StoreGeoModel({
@@ -28,6 +29,7 @@ class StoreGeoModel {
     required this.townAr,
     required this.streetAr,
     required this.buildingAr,
+    required this.isDeliverable,
     required this.coordinates,
   });
 
@@ -45,6 +47,7 @@ class StoreGeoModel {
         townAr: json["town_ar"],
         streetAr: json["street_ar"],
         buildingAr: json["building_ar"],
+        isDeliverable: json["is_deliverable"],
         coordinates: List<CoordinateModel>.from(
             json["coordinates"].map((x) => CoordinateModel.fromJson(x))),
       );
@@ -63,6 +66,7 @@ class StoreGeoModel {
         "town_ar": townAr == '' ? null : townAr,
         "street_ar": streetAr,
         "building_ar": buildingAr,
+        "is_deliverable": isDeliverable,
         "coordinates": List<dynamic>.from(coordinates.map((x) => x.toJson())),
       };
 }

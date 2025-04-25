@@ -8,4 +8,5 @@ class RenderingIds {
   static String addressListId = 'address_list_id';
   static String searchAddressId = 'search_address_id';
   static String updateAddressId = 'update_address_id';
+  static String isDeliveredId = 'is_delivered_id';
 }

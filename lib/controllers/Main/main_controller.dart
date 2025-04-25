@@ -117,6 +117,13 @@ class MainController extends GetxController {
     }
   }
 
+  bool isDeliverable = true;
+
+  void switchIsDelivered() {
+    isDeliverable = !isDeliverable;
+    update([RenderingIds.isDeliveredId]);
+  }
+
   @override
   void onInit() async {
     super.onInit();

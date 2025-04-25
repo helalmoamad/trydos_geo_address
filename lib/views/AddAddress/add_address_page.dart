@@ -794,6 +794,38 @@ class _AddAddressPageState extends State<AddAddressPage> {
                             ),
                       /////////////////
                       SizedBox(
+                        height: ScreenSizeUtils.getHeightInPercent(context, 3),
+                      ),
+                      //////////////////////////
+                      GetBuilder<MainController>(
+                        id: RenderingIds.isDeliveredId,
+                        builder: (_) {
+                          return Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              TextWidget(
+                                text: 'Is Deliverable'.tr,
+                                color: AppColors.blackDark,
+                                fontSize: 18,
+                                fontWeight: FontWeight.bold,
+                                textAlign: TextAlign.center,
+                                minFontSize: 8,
+                                maxline: 1,
+                                height: 2,
+                              ),
+                              ////////////////////
+                              Switch(
+                                value: mainController.isDeliverable,
+                                onChanged: (value) {
+                                  mainController.switchIsDelivered();
+                                },
+                              )
+                            ],
+                          );
+                        },
+                      ),
+                      /////////////////
+                      SizedBox(
                         height: ScreenSizeUtils.getHeightInPercent(context, 7),
                       ),
                       /////////////////
@@ -866,6 +898,8 @@ class _AddAddressPageState extends State<AddAddressPage> {
                                               .selectedTownsArItem,
                                           streetAr: streetArKey.text,
                                           buildingAr: buildingArKey.text,
+                                          isDeliverable:
+                                              mainController.isDeliverable,
                                           coordinates: coordinates,
                                         );
                                         ///////////////
@@ -902,6 +936,8 @@ class _AddAddressPageState extends State<AddAddressPage> {
                                               .selectedTownsArItem,
                                           streetAr: streetArKey.text,
                                           buildingAr: buildingArKey.text,
+                                          isDeliverable:
+                                              mainController.isDeliverable,
                                           coordinates: mainController
                                                   .isFromMapPage
                                               ? mainController.markers
