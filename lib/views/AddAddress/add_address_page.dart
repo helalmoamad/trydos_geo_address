@@ -373,6 +373,11 @@ class _AddAddressPageState extends State<AddAddressPage> {
                                   },
                                   lable: 'Province In Arabic'.tr,
                                   onChanged: (val) {
+                                    print(
+                                        "1111111111111111111111111111111111111111111111111");
+                                    print(
+                                        "44444444444444${mainController.provinceArList}............${mainController.provinceEnList}");
+
                                     int index = mainController.provinceArList
                                         .indexOf(val ?? '');
                                     mainController.onChangeProvince(

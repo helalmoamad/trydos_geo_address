@@ -93,30 +93,38 @@ class _EditAddressPageState extends State<EditAddressPage> {
     mainController.selectedProvinceEnItem = searchAddressResult.province ?? "";
     mainController.selectedProvinceArItem =
         searchAddressResult.provinceAr ?? "";
-    await mainController.getCitiesList(
-      isEn: true,
-      country: mainController.selectedCountryEnItem,
-      province: mainController.selectedProvinceEnItem,
-    );
-    await mainController.getCitiesList(
-      isEn: false,
-      country: mainController.selectedCountryArItem,
-      province: mainController.selectedProvinceArItem,
-    );
+    if (mainController.provinceArList.length > 1 &&
+        mainController.provinceEnList.length > 1) {
+      await mainController.getCitiesList(
+        isEn: true,
+        country: mainController.selectedCountryEnItem,
+        province: mainController.selectedProvinceEnItem,
+      );
+      await mainController.getCitiesList(
+        isEn: false,
+        country: mainController.selectedCountryArItem,
+        province: mainController.selectedProvinceArItem,
+      );
+    }
+
     mainController.selectedCitiesEnItem = searchAddressResult.city ?? "";
     mainController.selectedCitiesArItem = searchAddressResult.cityAr ?? "";
-    await mainController.getTownsList(
-      isEn: true,
-      country: mainController.selectedCountryEnItem,
-      province: mainController.selectedProvinceEnItem,
-      city: mainController.selectedCitiesEnItem,
-    );
-    await mainController.getTownsList(
-      isEn: false,
-      country: mainController.selectedCountryArItem,
-      province: mainController.selectedProvinceArItem,
-      city: mainController.selectedCitiesArItem,
-    );
+    if (mainController.citiesEnList.length > 1 &&
+        mainController.citiesArList.length > 1) {
+      await mainController.getTownsList(
+        isEn: true,
+        country: mainController.selectedCountryEnItem,
+        province: mainController.selectedProvinceEnItem,
+        city: mainController.selectedCitiesEnItem,
+      );
+      await mainController.getTownsList(
+        isEn: false,
+        country: mainController.selectedCountryArItem,
+        province: mainController.selectedProvinceArItem,
+        city: mainController.selectedCitiesArItem,
+      );
+    }
+
     mainController.selectedTownsEnItem = searchAddressResult.town ?? "";
     mainController.selectedTownsArItem = searchAddressResult.townAr ?? "";
     streetArKey.text = searchAddressResult.streetAr ?? "";
