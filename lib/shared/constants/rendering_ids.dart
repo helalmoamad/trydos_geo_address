@@ -9,4 +9,6 @@ class RenderingIds {
   static String searchAddressId = 'search_address_id';
   static String updateAddressId = 'update_address_id';
   static String isDeliveredId = 'is_delivered_id';
+  static String storeCountryBoundaryId = 'store_country_boundary_id';
+  static String getCountryBoundaryByIsoId = 'get_country_boundary_by_iso_id';
 }

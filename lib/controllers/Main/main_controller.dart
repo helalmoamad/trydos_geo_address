@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:geo_address_app/models/get_address_by_text_model.dart';
+import 'package:geo_address_app/models/list_countries_from_boundaries_model.dart';
 import 'package:geo_address_app/models/update_address_model.dart';
 import 'package:geo_address_app/providers/Address_list_providers/delete_address_by_coordinate_provider.dart';
 import 'package:geo_address_app/providers/Address_list_providers/get_address_by_text_provider.dart';
@@ -10,18 +11,24 @@ import 'package:geo_address_app/routes/routes.dart';
 import 'package:geo_address_app/shared/constants/color_constants.dart';
 import 'package:geo_address_app/shared/global_functions/global_functions.dart';
 import 'package:geo_address_app/shared/network_info/network_info.dart';
+import 'package:geodesy/geodesy.dart' as geod;
 import 'package:geolocator/geolocator.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../models/RequestInfo/request_info_model.dart';
 import '../../models/address_model.dart';
+import '../../models/country_boundary_by_iso_model.dart';
+import '../../models/store_country_boundary_model.dart';
 import '../../models/store_geo_address.dart';
 import '../../providers/Address_list_providers/get_cities_list_provider.dart';
 import '../../providers/Address_list_providers/get_countries_list_provider.dart';
 import '../../providers/Address_list_providers/get_provinces_list_provider.dart';
 import '../../providers/Address_list_providers/get_towns_list_provider.dart';
 import '../../providers/Geo_address_providers/get_address_by_coordinates_provider.dart';
+import '../../providers/Geo_address_providers/get_country_boundary_by_iso_provider.dart';
+import '../../providers/Geo_address_providers/get_list_countries_from_boundaries_provider.dart';
 import '../../providers/Geo_address_providers/store_coordinates_provider.dart';
+import '../../providers/Geo_address_providers/store_country_boundary_provider.dart';
 import '../../shared/constants/failure_messages.dart';
 import '../../shared/constants/prefs_keys.dart';
 import '../../shared/constants/rendering_ids.dart';
@@ -65,6 +72,16 @@ class MainController extends GetxController {
 
   late DeleteAddressByCoordinateProvider deleteAddressByCoordinateProvider =
       Get.find<DeleteAddressByCoordinateProvider>();
+
+  late StoreCountryBoundaryProvider storeCountryBoundaryProvider =
+      Get.find<StoreCountryBoundaryProvider>();
+
+  late GetCountryBoundaryByIsoProvider getCountryBoundaryByIsoProvider =
+      Get.find<GetCountryBoundaryByIsoProvider>();
+
+  late GetlistCountriesFromBoundariesProvider
+      getlistCountriesFromBoundariesProvider =
+      Get.find<GetlistCountriesFromBoundariesProvider>();
 
   Position? coordinatesData;
   List<Position> multiCoordinatesData = [];
@@ -203,8 +220,20 @@ class MainController extends GetxController {
       return;
     }
 
+    if (countryBorders.isNotEmpty) {
+      bool inside = geodesy.isGeoPointInPolygon(
+        geod.LatLng(double.tryParse(lastCoordinate[0].toString()) ?? 0,
+            double.tryParse(lastCoordinate[1].toString()) ?? 0),
+        countryBorders,
+      );
+      if (!inside) {
+        return;
+      }
+    }
+
     mapCurrentLat = double.tryParse(lastCoordinate[0].toString()) ?? 0;
     mapCurrentLong = double.tryParse(lastCoordinate[1].toString()) ?? 0;
+
     /////////////////////////////////////////////////
     LatLng positionVar = LatLng(
       mapCurrentLat,
@@ -949,7 +978,6 @@ class MainController extends GetxController {
         );
       },
       (data) async {
-        print(data.results);
         if (forPagination && ((data.results?.length ?? 0) < 10)) {
           hasFinishedPagination = true;
         }
@@ -1144,6 +1172,196 @@ class MainController extends GetxController {
     );
   }
 
+  bool isStoreCountryBoundaryCircleShown = false;
+  /////////////////////////
+  void showStoreCountryBoundaryCircleIndicator() {
+    if (isStoreCountryBoundaryCircleShown == false) {
+      isStoreCountryBoundaryCircleShown = true;
+      update([RenderingIds.storeCountryBoundaryId]);
+    }
+  }
+
+////////////////////////////
+  void hideStoreCountryBoundaryCircleIndicator() {
+    if (isStoreCountryBoundaryCircleShown == true) {
+      isStoreCountryBoundaryCircleShown = false;
+      update([RenderingIds.storeCountryBoundaryId]);
+    }
+  }
+
+  ////////////////////////////////////////////////////
+  Future<void> storeCountryBoundary({
+    required StoreCountryBoundaryModel boundaryData,
+  }) async {
+    showStoreCountryBoundaryCircleIndicator();
+    ////////////////////////////////////////
+    final failureOrData =
+        await storeCountryBoundaryProvider.call(boundaryData: boundaryData);
+
+    failureOrData.fold(
+      (failure) {
+        HandlingErrors.networkErrorrHandling(
+          failure: failure,
+          hideCircleIndicator: hideStoreCountryBoundaryCircleIndicator,
+          showServerErrorPage: () {},
+          isShowMessage: true,
+          isShowNoConnectionMessage: true,
+        );
+      },
+      (data) async {
+        hideStoreCountryBoundaryCircleIndicator();
+        resetMapVars();
+        /////////////////
+        Get.back();
+        ///////////////////
+        SnackBarWidgets.showSuccessSnackBar(
+          title: 'Address saved successfully!'.tr,
+          message: '',
+        );
+      },
+    );
+  }
+
+  CountryBoundaryByIsoModel? countryBoundaryByIso;
+
+  bool isCountryBoundaryByIsoCircleShown = false;
+  List<geod.LatLng> countryBorders = [];
+
+  void showGetCountryBoundaryByIsoCircleIndicator() {
+    if (isCountryBoundaryByIsoCircleShown == false) {
+      isCountryBoundaryByIsoCircleShown = true;
+      update([RenderingIds.getCountryBoundaryByIsoId]);
+    }
+  }
+
+////////////////////////////
+  void hideGetCountryBoundaryByIsoCircleIndicator() {
+    if (isCountryBoundaryByIsoCircleShown == true) {
+      isCountryBoundaryByIsoCircleShown = false;
+      update([RenderingIds.getCountryBoundaryByIsoId]);
+    }
+  }
+
+  geod.Geodesy geodesy = geod.Geodesy();
+
+  Set<Polygon> polygons = {};
+
+  List<LatLng> mapBorders = const [];
+  final List<LatLng> worldRect = const [
+    LatLng(85.0, -180.0),
+    LatLng(85.0, 180.0),
+    LatLng(-85.0, 180.0),
+    LatLng(-85.0, -180.0),
+  ];
+
+  LatLng convertToLatLng(geod.LatLng point) {
+    return LatLng(point.latitude, point.longitude);
+  }
+
+  Future<void> getCountryBoundaryByIso({
+    required String iso,
+  }) async {
+    showGetCountryBoundaryByIsoCircleIndicator();
+    ////////////////////////////////////////
+    final failureOrData = await getCountryBoundaryByIsoProvider.call(iso: iso);
+
+    failureOrData.fold(
+      (failure) {
+        HandlingErrors.networkErrorrHandling(
+          failure: failure,
+          hideCircleIndicator: hideGetCountryBoundaryByIsoCircleIndicator,
+          showServerErrorPage: () {},
+          isShowMessage: true,
+          isShowNoConnectionMessage: true,
+        );
+      },
+      (data) async {
+        countryBoundaryByIso = data;
+        ////////////////////////////
+        countryBorders = data.country?.boundary?.coordinates
+                ?.map(
+                  (e) => geod.LatLng(e.lat ?? 0, e.lon ?? 0),
+                )
+                .toList() ??
+            [];
+        ///////////////////////////
+        if (countryBorders.isNotEmpty) {
+          mapBorders = countryBorders.map((p) => convertToLatLng(p)).toList();
+
+          polygons = {
+            // Polygon(
+            //   polygonId: const PolygonId('mask'),
+            //   points: worldRect,
+            //   // holes: [mapBorders],
+            //   fillColor: Colors.black.withOpacity(0.3),
+            //   strokeWidth: 0,
+            // ),
+            // Polygon(
+            //   polygonId: const PolygonId('border'),
+            //   points: mapBorders,
+            //   fillColor: Colors.transparent,
+            //   strokeColor: Colors.red,
+            //   consumeTapEvents: true,
+            //   strokeWidth: 2,
+            // ),
+          };
+        }
+        ////////////////////////////
+        mapCurrentLat = data.country?.boundary?.coordinates?.first.lat ?? 0.0;
+        mapCurrentLong = data.country?.boundary?.coordinates?.first.lon ?? 0.0;
+        /////////////////////////////////////////////////
+        hideGetCountryBoundaryByIsoCircleIndicator();
+        /////////////////
+      },
+    );
+  }
+
+  ListCountriesFromBoundariesModel? listCountriesFromBoundaries;
+
+  String selectedCountryBoundaryItem = '';
+  String selectedCountryBoundaryItemIso = '';
+
+  bool islistCountriesFromBoundariesCircleShown = false;
+
+  void showGetlistCountriesFromBoundariesCircleIndicator() {
+    if (islistCountriesFromBoundariesCircleShown == false) {
+      islistCountriesFromBoundariesCircleShown = true;
+      update([RenderingIds.getCountryBoundaryByIsoId]);
+    }
+  }
+
+////////////////////////////
+  void hideGetlistCountriesFromBoundariesCircleIndicator() {
+    if (islistCountriesFromBoundariesCircleShown == true) {
+      islistCountriesFromBoundariesCircleShown = false;
+      update([RenderingIds.getCountryBoundaryByIsoId]);
+    }
+  }
+
+  Future<void> getlistCountriesFromBoundaries() async {
+    showGetlistCountriesFromBoundariesCircleIndicator();
+    ////////////////////////////////////////
+    final failureOrData = await getlistCountriesFromBoundariesProvider.call();
+
+    failureOrData.fold(
+      (failure) {
+        HandlingErrors.networkErrorrHandling(
+          failure: failure,
+          hideCircleIndicator:
+              hideGetlistCountriesFromBoundariesCircleIndicator,
+          showServerErrorPage: () {},
+          isShowMessage: true,
+          isShowNoConnectionMessage: true,
+        );
+      },
+      (data) async {
+        listCountriesFromBoundaries = data;
+        hideGetlistCountriesFromBoundariesCircleIndicator();
+        /////////////////
+      },
+    );
+  }
+
   ///////////////////
   // for map
   GoogleMapController? mapController;
@@ -1176,6 +1394,20 @@ class MainController extends GetxController {
     String? id,
     bool isAddNewpolyline = true,
   }) {
+    if (countryBorders.isNotEmpty) {
+      bool inside = geodesy.isGeoPointInPolygon(
+        geod.LatLng(position.latitude, position.longitude),
+        countryBorders,
+      );
+      if (!inside) {
+        SnackBarWidgets.showFailureSnackBar(
+          title: 'Outside Available Area'.tr,
+          message: '',
+        );
+        return;
+      }
+    }
+
     final String markerId = id ?? 'marker${markerNewId++}';
     debugPrint('markerId : $markerId');
     mapCurrentLat = position.latitude;
@@ -1224,6 +1456,20 @@ class MainController extends GetxController {
     required String markerId,
     required LatLng newPosition,
   }) {
+    if (countryBorders.isNotEmpty) {
+      bool inside = geodesy.isGeoPointInPolygon(
+        geod.LatLng(newPosition.latitude, newPosition.longitude),
+        countryBorders,
+      );
+      if (!inside) {
+        SnackBarWidgets.showFailureSnackBar(
+          title: 'Outside Available Area'.tr,
+          message: '',
+        );
+        return;
+      }
+    }
+
     markers.removeWhere(
       (element) {
         return element.markerId.value == markerId;

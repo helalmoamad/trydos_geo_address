@@ -22,18 +22,26 @@ class MapPage extends StatefulWidget {
 class _MapPageState extends State<MapPage> {
   final MainController mainController = Get.find<MainController>();
 
+  LatLngBounds? bounds = LatLngBounds(
+      southwest: const LatLng(30, 30), northeast: const LatLng(40, 40));
+
   @override
   void initState() {
-    mainController.resetMapVars();
-    List<String> lastCoordinate = PrefsFunctions.getLastCoordinate();
-    mainController.getLastCoordinates(lastCoordinate: lastCoordinate);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      getData();
+      List<String> lastCoordinate = PrefsFunctions.getLastCoordinate();
+      mainController.getLastCoordinates(lastCoordinate: lastCoordinate);
+    });
+
     super.initState();
     ///////////////
   }
 
   void getData() async {
     mainController.resetMapVars();
-    await mainController.getCurrentCoordinates(isForMap: true);
+    await mainController.getCountryBoundaryByIso(
+      iso: mainController.selectedCountryBoundaryItemIso,
+    );
   }
 
   @override
@@ -43,9 +51,9 @@ class _MapPageState extends State<MapPage> {
         appBar: buildAppBar(),
         drawer: CustomDrawer(),
         body: GetBuilder<MainController>(
-          id: RenderingIds.getCurrentCoordinatesId,
+          id: RenderingIds.getCountryBoundaryByIsoId,
           builder: (_) {
-            return mainController.isGetCurrentCoordinatesCircleShown
+            return mainController.isCountryBoundaryByIsoCircleShown
                 ? const Center(child: CircularProgressIndicator())
                 : Stack(
                     children: [
@@ -55,20 +63,6 @@ class _MapPageState extends State<MapPage> {
                           return buildMap();
                         },
                       ),
-                      Positioned(
-                          bottom: 170,
-                          right: 10,
-                          child: Container(
-                            color: Colors.white,
-                            width: 40,
-                            height: 40,
-                            child: InkWell(
-                              onTap: () {
-                                getData();
-                              },
-                              child: const Icon(Icons.my_location),
-                            ),
-                          )),
                       Positioned(
                           bottom: 120,
                           right: 10,
@@ -407,6 +401,7 @@ class _MapPageState extends State<MapPage> {
       zoomControlsEnabled: true,
       markers: mainController.markers,
       polylines: mainController.polylines,
+      polygons: mainController.polygons,
       onTap: (argument) {
         debugPrint(argument.toString());
         if (mainController.seletedMarkerId != null) {

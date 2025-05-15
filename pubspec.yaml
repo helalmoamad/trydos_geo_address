@@ -24,7 +24,8 @@ dependencies:
   flutter_native_splash: ^2.4.4
   http: ^1.2.2
   dropdown_search: ^5.0.6
-  google_maps_flutter: ^2.10.0
+  google_maps_flutter: ^2.12.1
+  geodesy: ^0.10.2
 
 
 

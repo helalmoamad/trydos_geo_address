@@ -4,7 +4,10 @@ import 'package:geo_address_app/models/get_address_by_text_model.dart';
 import 'package:geo_address_app/models/update_address_model.dart';
 import '../models/address_list_model.dart';
 import '../models/address_model.dart';
+import '../models/country_boundary_by_iso_model.dart';
 import '../models/country_model.dart';
+import '../models/list_countries_from_boundaries_model.dart';
+import '../models/store_country_boundary_model.dart';
 import '../models/store_geo_address.dart';
 import '../services/networking/geo_address_api_service.dart';
 import '../shared/errors/failures.dart';
@@ -126,6 +129,37 @@ class GeoAddressRepository {
         city: city,
         isEn: isEn,
       ),
+    );
+  }
+
+  Future<Either<Failure, StoreCountryBoundaryResModel>> storeCountryBoundary({
+    required StoreCountryBoundaryModel boundaryData,
+  }) async {
+    return RepoNetworkRequest.makeNetworkRequest<StoreCountryBoundaryResModel>(
+      networkInfo: networkInfo,
+      request: () => geoAddressApiService.storeCountryBoundary(
+        boundaryData: boundaryData,
+      ),
+    );
+  }
+
+  Future<Either<Failure, CountryBoundaryByIsoModel>> getCountryBoundaryByIso({
+    required String iso,
+  }) async {
+    return RepoNetworkRequest.makeNetworkRequest<CountryBoundaryByIsoModel>(
+      networkInfo: networkInfo,
+      request: () => geoAddressApiService.getCountryBoundaryByIso(
+        iso: iso,
+      ),
+    );
+  }
+
+  Future<Either<Failure, ListCountriesFromBoundariesModel>>
+      getlistCountriesFromBoundaries() async {
+    return RepoNetworkRequest.makeNetworkRequest<
+        ListCountriesFromBoundariesModel>(
+      networkInfo: networkInfo,
+      request: () => geoAddressApiService.getlistCountriesFromBoundaries(),
     );
   }
 }

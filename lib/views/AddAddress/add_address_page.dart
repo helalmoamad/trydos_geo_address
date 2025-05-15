@@ -102,10 +102,11 @@ class _AddAddressPageState extends State<AddAddressPage> {
         body: SingleChildScrollView(
           child: Padding(
             padding: EdgeInsets.symmetric(
-                vertical: 10,
-                horizontal: Responsive.isTablet(context)
-                    ? ScreenSizeUtils.getWidthInPercent(context, 25)
-                    : 20),
+              vertical: 10,
+              horizontal: Responsive.isTablet(context)
+                  ? ScreenSizeUtils.getWidthInPercent(context, 25)
+                  : 20,
+            ),
             child: GetBuilder<MainController>(
               id: RenderingIds.addressListId,
               builder: (_) {

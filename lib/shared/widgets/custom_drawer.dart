@@ -69,14 +69,16 @@ class CustomDrawer extends StatelessWidget {
               title: 'Map'.tr,
               onTap: () {
                 mainController.isMultiCoordinates = false;
-                Get.toNamed(Routes.mapPage);
+                Get.toNamed(Routes.chooseCountryBoundaryPage);
               },
             ),
             DrawerItem(
-              icon: Icons.language,
-              title: 'Language'.tr,
+              icon: Icons.radio_button_unchecked_sharp,
+              title: 'Add Boundary'.tr,
               onTap: () {
-                _showLangModal(mainController: mainController);
+                Get.toNamed(
+                  Routes.mapPageForBoundaryPage,
+                );
               },
             ),
             DrawerItem(
@@ -86,6 +88,13 @@ class CustomDrawer extends StatelessWidget {
                 Get.toNamed(
                   Routes.searchForEditAddressPage,
                 );
+              },
+            ),
+            DrawerItem(
+              icon: Icons.language,
+              title: 'Language'.tr,
+              onTap: () {
+                _showLangModal(mainController: mainController);
               },
             ),
           ],

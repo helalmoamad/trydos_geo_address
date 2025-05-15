@@ -4,7 +4,10 @@ import '../../controllers/Client/client_service.dart';
 import '../../controllers/Client/timer_service.dart';
 import '../../models/address_list_model.dart';
 import '../../models/address_model.dart';
+import '../../models/country_boundary_by_iso_model.dart';
 import '../../models/country_model.dart';
+import '../../models/list_countries_from_boundaries_model.dart';
+import '../../models/store_country_boundary_model.dart';
 import '../../models/store_geo_address.dart';
 import 'api_config/api_methods.dart';
 
@@ -50,6 +53,16 @@ abstract class GeoAddressApiService {
     required String city,
     required bool isEn,
   });
+
+  Future<StoreCountryBoundaryResModel> storeCountryBoundary({
+    required StoreCountryBoundaryModel boundaryData,
+  });
+
+  Future<CountryBoundaryByIsoModel> getCountryBoundaryByIso({
+    required String iso,
+  });
+
+  Future<ListCountriesFromBoundariesModel> getlistCountriesFromBoundaries();
 }
 
 class GeoAddressApiServiceImpWithHttp implements GeoAddressApiService {
@@ -255,6 +268,61 @@ class GeoAddressApiServiceImpWithHttp implements GeoAddressApiService {
         "city": city,
       },
       fromJson: AddressListModel.fromJson,
+    );
+
+    return response;
+  }
+
+  @override
+  Future<StoreCountryBoundaryResModel> storeCountryBoundary({
+    required StoreCountryBoundaryModel boundaryData,
+  }) async {
+    clientController.reOpenClient();
+
+    final response = await ApiMethods.postRequest<StoreCountryBoundaryResModel>(
+      urlPath: 'addresses/storeCountryBoundary',
+      token: '',
+      client: clientController.globalClient,
+      timerService: timerService,
+      isGlobalTimer: true,
+      body: boundaryData.toJson(),
+      fromJson: StoreCountryBoundaryResModel.fromJson,
+    );
+
+    return response;
+  }
+
+  @override
+  Future<CountryBoundaryByIsoModel> getCountryBoundaryByIso({
+    required String iso,
+  }) async {
+    clientController.reOpenClient();
+
+    final response = await ApiMethods.getRequest<CountryBoundaryByIsoModel>(
+      urlPath: 'addresses/CountryBoundaryByIso/$iso',
+      token: '',
+      client: clientController.globalClient,
+      timerService: timerService,
+      isGlobalTimer: true,
+      fromJson: CountryBoundaryByIsoModel.fromJson,
+    );
+
+    return response;
+  }
+
+  @override
+  Future<ListCountriesFromBoundariesModel>
+      getlistCountriesFromBoundaries() async {
+    clientController.reOpenClient();
+
+    final response =
+        await ApiMethods.getRequest<ListCountriesFromBoundariesModel>(
+      urlPath: 'addresses/listCountriesFromBoundaries',
+      token: '',
+      client: clientController.globalClient,
+      timerService: timerService,
+      isGlobalTimer: true,
+      fromJson: ListCountriesFromBoundariesModel.fromJson,
     );
 
     return response;
