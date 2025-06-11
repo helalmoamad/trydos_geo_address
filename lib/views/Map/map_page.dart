@@ -2,7 +2,6 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:geo_address_app/routes/routes.dart';
 import 'package:geo_address_app/shared/constants/rendering_ids.dart';
-import 'package:geo_address_app/shared/global_functions/prefs.dart';
 import 'package:get/get.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../controllers/Main/main_controller.dart';
@@ -29,8 +28,8 @@ class _MapPageState extends State<MapPage> {
   void initState() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       getData();
-      List<String> lastCoordinate = PrefsFunctions.getLastCoordinate();
-      mainController.getLastCoordinates(lastCoordinate: lastCoordinate);
+      // List<String> lastCoordinate = PrefsFunctions.getLastCoordinate();
+      // mainController.getLastCoordinates(lastCoordinate: lastCoordinate);
     });
 
     super.initState();
@@ -402,6 +401,8 @@ class _MapPageState extends State<MapPage> {
       markers: mainController.markers,
       polylines: mainController.polylines,
       polygons: mainController.polygons,
+      myLocationEnabled: false,
+      mapToolbarEnabled: false,
       onTap: (argument) {
         debugPrint(argument.toString());
         if (mainController.seletedMarkerId != null) {

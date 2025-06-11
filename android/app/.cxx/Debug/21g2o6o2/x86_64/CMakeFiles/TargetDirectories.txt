@@ -1,0 +1,2 @@
+C:/Users/Ali/Desktop/trydos_geo_address/geo_address_app/android/app/.cxx/Debug/21g2o6o2/x86_64/CMakeFiles/edit_cache.dir
+C:/Users/Ali/Desktop/trydos_geo_address/geo_address_app/android/app/.cxx/Debug/21g2o6o2/x86_64/CMakeFiles/rebuild_cache.dir
